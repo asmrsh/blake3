@@ -17,4 +17,8 @@ repository = "https://github.com/asmrsh/blake3"
 [reuse]
 code_fingerprints = true
 split_local_sections = true
+split_unwind_frames = true
+bundle = true
+bundle_member_counts = true
+bundle_objects = [["blake3_hash"], ["blake3_hash_xof"], ["blake3_keyed_hash"]]
 constant_prefixes = ["BLAKE3_"]
