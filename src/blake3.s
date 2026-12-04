@@ -1571,10 +1571,7 @@ _RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place:
     .section	.rodata.cst16,"aM",@progbits,16
     .p2align	4, 0x0
 .LCPI5_0:
-    .long	1779033703
-    .long	3144134277
-    .long	1013904242
-    .long	2773480762
+    .long 1779033703, 3144134277, 1013904242, 2773480762
     gas_rust_section _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
 .Lrust_sse2_compress_in_place:
 _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place:
@@ -1961,61 +1958,13 @@ _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place:
     .section	.rodata.cst16,"aM",@progbits,16
     .p2align	4, 0x0
 .LCPI6_0:
-    .byte	2
-    .byte	3
-    .byte	0
-    .byte	1
-    .byte	6
-    .byte	7
-    .byte	4
-    .byte	5
-    .byte	10
-    .byte	11
-    .byte	8
-    .byte	9
-    .byte	14
-    .byte	15
-    .byte	12
-    .byte	13
+    .byte 2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13
 .LCPI6_1:
-    .long	1779033703
-    .long	3144134277
-    .long	1013904242
-    .long	2773480762
+    .long 1779033703, 3144134277, 1013904242, 2773480762
 .LCPI6_2:
-    .byte	1
-    .byte	2
-    .byte	3
-    .byte	0
-    .byte	5
-    .byte	6
-    .byte	7
-    .byte	4
-    .byte	9
-    .byte	10
-    .byte	11
-    .byte	8
-    .byte	13
-    .byte	14
-    .byte	15
-    .byte	12
+    .byte 1, 2, 3, 0, 5, 6, 7, 4, 9, 10, 11, 8, 13, 14, 15, 12
 .LCPI6_3:
-    .byte	10
-    .byte	11
-    .byte	8
-    .byte	9
-    .byte	14
-    .byte	15
-    .byte	12
-    .byte	13
-    .byte	2
-    .byte	3
-    .byte	0
-    .byte	1
-    .byte	6
-    .byte	7
-    .byte	4
-    .byte	5
+    .byte 10, 11, 8, 9, 14, 15, 12, 13, 2, 3, 0, 1, 6, 7, 4, 5
     gas_rust_section _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
 .Lrust_sse41_compress_in_place:
 _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place:
@@ -3677,30 +3626,15 @@ _RNvCs20BMoXMH99Z_6blake325compress_parents_parallel:
     .section	.rodata.cst16,"aM",@progbits,16
     .p2align	4, 0x0
 .LCPI12_0:
-    .long	1779033703
-    .long	1779033703
-    .long	1779033703
-    .long	1779033703
+    .long 1779033703, 1779033703, 1779033703, 1779033703
 .LCPI12_1:
-    .long	3144134277
-    .long	3144134277
-    .long	3144134277
-    .long	3144134277
+    .long 3144134277, 3144134277, 3144134277, 3144134277
 .LCPI12_2:
-    .long	4194304
-    .long	4194304
-    .long	4194304
-    .long	4194304
+    .long 4194304, 4194304, 4194304, 4194304
 .LCPI12_3:
-    .long	1013904242
-    .long	1013904242
-    .long	1013904242
-    .long	1013904242
+    .long 1013904242, 1013904242, 1013904242, 1013904242
 .LCPI12_4:
-    .long	2773480762
-    .long	2773480762
-    .long	2773480762
-    .long	2773480762
+    .long 2773480762, 2773480762, 2773480762, 2773480762
     gas_rust_section _RNvNtCs20BMoXMH99Z_6blake34sse25hash4
 .Lrust_sse2_hash4:
 _RNvNtCs20BMoXMH99Z_6blake34sse25hash4:
@@ -5074,64 +5008,19 @@ _RINvNtCs20BMoXMH99Z_6blake34avx29hash_manyKj40_EB4_:
     .section	.rodata.cst16,"aM",@progbits,16
     .p2align	4, 0x0
 .LCPI15_0:
-    .byte	2
-    .byte	3
-    .byte	0
-    .byte	1
-    .byte	6
-    .byte	7
-    .byte	4
-    .byte	5
-    .byte	10
-    .byte	11
-    .byte	8
-    .byte	9
-    .byte	14
-    .byte	15
-    .byte	12
-    .byte	13
+    .byte 2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13
 .LCPI15_1:
-    .long	1779033703
-    .long	1779033703
-    .long	1779033703
-    .long	1779033703
+    .long 1779033703, 1779033703, 1779033703, 1779033703
 .LCPI15_2:
-    .long	3144134277
-    .long	3144134277
-    .long	3144134277
-    .long	3144134277
+    .long 3144134277, 3144134277, 3144134277, 3144134277
 .LCPI15_3:
-    .long	4194304
-    .long	4194304
-    .long	4194304
-    .long	4194304
+    .long 4194304, 4194304, 4194304, 4194304
 .LCPI15_4:
-    .long	1013904242
-    .long	1013904242
-    .long	1013904242
-    .long	1013904242
+    .long 1013904242, 1013904242, 1013904242, 1013904242
 .LCPI15_5:
-    .long	2773480762
-    .long	2773480762
-    .long	2773480762
-    .long	2773480762
+    .long 2773480762, 2773480762, 2773480762, 2773480762
 .LCPI15_6:
-    .byte	1
-    .byte	2
-    .byte	3
-    .byte	0
-    .byte	5
-    .byte	6
-    .byte	7
-    .byte	4
-    .byte	9
-    .byte	10
-    .byte	11
-    .byte	8
-    .byte	13
-    .byte	14
-    .byte	15
-    .byte	12
+    .byte 1, 2, 3, 0, 5, 6, 7, 4, 9, 10, 11, 8, 13, 14, 15, 12
     gas_rust_section _RNvNtCs20BMoXMH99Z_6blake35sse415hash4
 .Lrust_sse41_hash4:
 _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
@@ -6172,81 +6061,17 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     .section	.rodata.cst32,"aM",@progbits,32
     .p2align	5, 0x0
 .LCPI16_0:
-    .quad	2
-    .quad	3
-    .quad	4
-    .quad	5
+    .quad 2, 3, 4, 5
 .LCPI16_2:
-    .byte	2
-    .byte	3
-    .byte	0
-    .byte	1
-    .byte	6
-    .byte	7
-    .byte	4
-    .byte	5
-    .byte	10
-    .byte	11
-    .byte	8
-    .byte	9
-    .byte	14
-    .byte	15
-    .byte	12
-    .byte	13
-    .byte	18
-    .byte	19
-    .byte	16
-    .byte	17
-    .byte	22
-    .byte	23
-    .byte	20
-    .byte	21
-    .byte	26
-    .byte	27
-    .byte	24
-    .byte	25
-    .byte	30
-    .byte	31
-    .byte	28
-    .byte	29
+    .byte 2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13, 18, 19, 16, 17, 22
+    .byte 23, 20, 21, 26, 27, 24, 25, 30, 31, 28, 29
 .LCPI16_8:
-    .byte	1
-    .byte	2
-    .byte	3
-    .byte	0
-    .byte	5
-    .byte	6
-    .byte	7
-    .byte	4
-    .byte	9
-    .byte	10
-    .byte	11
-    .byte	8
-    .byte	13
-    .byte	14
-    .byte	15
-    .byte	12
-    .byte	17
-    .byte	18
-    .byte	19
-    .byte	16
-    .byte	21
-    .byte	22
-    .byte	23
-    .byte	20
-    .byte	25
-    .byte	26
-    .byte	27
-    .byte	24
-    .byte	29
-    .byte	30
-    .byte	31
-    .byte	28
+    .byte 1, 2, 3, 0, 5, 6, 7, 4, 9, 10, 11, 8, 13, 14, 15, 12, 17, 18, 19, 16, 21
+    .byte 22, 23, 20, 25, 26, 27, 24, 29, 30, 31, 28
     .section	.rodata.cst16,"aM",@progbits,16
     .p2align	4, 0x0
 .LCPI16_1:
-    .quad	6
-    .quad	7
+    .quad 6, 7
     .section	.rodata.cst4,"aM",@progbits,4
     .p2align	2, 0x0
 .LCPI16_3:
@@ -7839,10 +7664,7 @@ _RNvNtNtNtCs8uuN1nrGffB_4core9core_arch3x865xsave7__xgetbv:
     .section	.rodata.cst16,"aM",@progbits,16
     .p2align	4, 0x0
 .LCPI20_0:
-    .long	1779033703
-    .long	3144134277
-    .long	1013904242
-    .long	2773480762
+    .long 1779033703, 3144134277, 1013904242, 2773480762
     gas_rust_section _RNvMNtCs20BMoXMH99Z_6blake38platformNtB2_8Platform12compress_xof
 .Lrust_platform_compress_xof:
 _RNvMNtCs20BMoXMH99Z_6blake38platformNtB2_8Platform12compress_xof:
@@ -8746,61 +8568,13 @@ _RNvMNtCs20BMoXMH99Z_6blake38platformNtB2_8Platform12compress_xof:
     .section	.rodata.cst16,"aM",@progbits,16
     .p2align	4, 0x0
 .LCPI21_0:
-    .byte	2
-    .byte	3
-    .byte	0
-    .byte	1
-    .byte	6
-    .byte	7
-    .byte	4
-    .byte	5
-    .byte	10
-    .byte	11
-    .byte	8
-    .byte	9
-    .byte	14
-    .byte	15
-    .byte	12
-    .byte	13
+    .byte 2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13
 .LCPI21_1:
-    .long	1779033703
-    .long	3144134277
-    .long	1013904242
-    .long	2773480762
+    .long 1779033703, 3144134277, 1013904242, 2773480762
 .LCPI21_2:
-    .byte	1
-    .byte	2
-    .byte	3
-    .byte	0
-    .byte	5
-    .byte	6
-    .byte	7
-    .byte	4
-    .byte	9
-    .byte	10
-    .byte	11
-    .byte	8
-    .byte	13
-    .byte	14
-    .byte	15
-    .byte	12
+    .byte 1, 2, 3, 0, 5, 6, 7, 4, 9, 10, 11, 8, 13, 14, 15, 12
 .LCPI21_3:
-    .byte	10
-    .byte	11
-    .byte	8
-    .byte	9
-    .byte	14
-    .byte	15
-    .byte	12
-    .byte	13
-    .byte	2
-    .byte	3
-    .byte	0
-    .byte	1
-    .byte	6
-    .byte	7
-    .byte	4
-    .byte	5
+    .byte 10, 11, 8, 9, 14, 15, 12, 13, 2, 3, 0, 1, 6, 7, 4, 5
     gas_rust_section _RNvNtCs20BMoXMH99Z_6blake35sse4112compress_xof
 _RNvNtCs20BMoXMH99Z_6blake35sse4112compress_xof:
     .cfi_startproc
@@ -9528,10 +9302,7 @@ _RNvNtNvNtCs20BMoXMH99Z_6blake38platform14sse41_detected9has_sse417STORAGE.0:
     .section	.rodata.cst8,"aM",@progbits,8
     .p2align	3, 0x0
 .Lswitch.table._RINvCs20BMoXMH99Z_6blake321compress_subtree_wideNtNtB2_4join10SerialJoinEB2_:
-    .short	1024
-    .short	4096
-    .short	4096
-    .short	8192
+    .short 1024, 4096, 4096, 8192
     .size	.Lswitch.table._RINvCs20BMoXMH99Z_6blake321compress_subtree_wideNtNtB2_4join10SerialJoinEB2_, 8
 
     .section	.text.unlikely._RNvNtCs8uuN1nrGffB_4core9panicking19assert_failed_inner,"ax",@progbits
