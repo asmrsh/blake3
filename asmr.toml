@@ -21,5 +21,5 @@ split_unwind_frames = true
 split_merge_constants = true
 bundle = true
 bundle_member_counts = true
-bundle_objects = [["blake3_hash"], ["blake3_hash_xof"], ["blake3_keyed_hash"]]
+bundle_single_exports = true
 constant_prefixes = ["BLAKE3_"]
