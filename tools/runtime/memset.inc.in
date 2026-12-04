@@ -1,0 +1,11 @@
+# SysV memset. The ABI guarantees the direction flag is clear.
+.section .text.asmr_memset,"ax",@progbits
+.type asmr_private_memset,@function
+asmr_private_memset:
+    movq %rdi, %r8
+    movl %esi, %eax
+    movq %rdx, %rcx
+    rep stosb
+    movq %r8, %rax
+    ret
+.size asmr_private_memset, .-asmr_private_memset

@@ -1,0 +1,17 @@
+# One scalar half of a BLAKE3 G mix.
+.macro b3_mix_half word, a, b, c, d, d_rot, b_rot
+    addl \word, \a
+    addl \b, \a
+    xorl \a, \d
+    roll $\d_rot, \d
+    addl \d, \c
+    xorl \c, \b
+    roll $\b_rot, \b
+.endm
+
+# One add and XOR-rotate step, including mixes with interleaved spills.
+.macro b3_add_xor_rol word, sum, state, count
+    addl \word, \sum
+    xorl \sum, \state
+    roll $\count, \state
+.endm

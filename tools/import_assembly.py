@@ -1,0 +1,83 @@
+"""Translate LLVM assembly and apply verified GAS macro rewrites."""
+import os
+import pathlib
+import re
+import subprocess
+import sys
+import tempfile
+
+
+def strip_debug(source: str) -> str:
+    # Keep CFI for stack walking. The original LLVM output retains its DWARF.
+    lines = []
+    debug_section = False
+    for line in source.splitlines():
+        directive = line.lstrip()
+        if re.match(r'\.section\s+', directive):
+            section = directive.split(None, 1)[1].split(",", 1)[0].strip('"')
+            debug_section = section.startswith(".debug_")
+        if directive.startswith(".ident"):
+            debug_section = False
+        if not debug_section and not re.match(r'\.(?:loc\s|file\s+\d+\s)', directive):
+            lines.append(line.rstrip())
+    return "\n".join(lines) + "\n"
+
+
+def undefined_symbols(source: str) -> set[str]:
+    with tempfile.TemporaryDirectory(prefix="asmr-import-") as tmp:
+        obj = pathlib.Path(tmp) / "kernel.o"
+        subprocess.run(
+            ["as", "--fatal-warnings", "-o", str(obj), "-"],
+            input=source, text=True, check=True,
+        )
+        output = subprocess.check_output(["nm", "-u", str(obj)], text=True)
+    return {line.split()[-1] for line in output.splitlines() if line.strip()}
+
+
+def main() -> None:
+    package, raw, destination = sys.argv[1:]
+    source = strip_debug(pathlib.Path(raw).read_text())
+    source = re.sub(
+        r"^[ \t]*\.prefalign[ \t]+(\d+),[ \t]*\.L\w+,[ \t]*nop[ \t]*$",
+        r"\t.p2align\t\1", source, flags=re.MULTILINE,
+    )
+    source = re.sub(r"^\t", "    ", source, flags=re.MULTILINE)
+    imports = undefined_symbols(source)
+    imports.discard("_GLOBAL_OFFSET_TABLE_")  # ELF linker-provided pseudo-symbol.
+    for symbol in sorted(imports):
+        helper = pathlib.Path("tools/runtime", symbol + ".inc.in")
+        if not helper.is_file():
+            raise SystemExit(f"{package}: unexpected undefined symbol {symbol}")
+        source = re.sub(
+            rf"^([ \t]*(?:callq?|jmpq?)[ \t]+\*?){re.escape(symbol)}"
+            r"(@GOTPCREL|@PLT)?(?=[( \t\n]|$)",
+            lambda match: f"{match[1]}asmr_private_{symbol}"
+            + ("@GOTPCREL" if match[2] == "@GOTPCREL" else ""),
+            source, flags=re.MULTILINE,
+        )
+        source += "\n" + helper.read_text()
+    remaining = undefined_symbols(source) - {"_GLOBAL_OFFSET_TABLE_"}
+    if remaining:
+        raise SystemExit(f"{package}: unresolved symbols {sorted(remaining)}")
+    header = (
+        f"# Generated from reference/ with tools/export.sh.\n"
+        "# The reference toolchain and upstream commits are recorded in README.md and Cargo.lock.\n"
+        "# SPDX-FileCopyrightText: 2026 LIghtJUNction (assembly adaptation)\n"
+    )
+    rules = ["--tables", "--only-rule", "irp_quad"]
+    header += pathlib.Path("tools/blake3-mix.inc.in").read_text() + "\n"
+    rules.extend(["--local", "--only-rule", "b3_mix_half", "--only-rule", "b3_add_xor_rol"])
+    destination = pathlib.Path(destination)
+    with tempfile.TemporaryDirectory(prefix=".import-", dir=destination.parent) as directory:
+        candidate = pathlib.Path(directory) / destination.name
+        candidate.write_text(header + source)
+        subprocess.run(
+            [os.environ.get("GAS_MACRO", "gas-macro"), "apply", candidate,
+             "--comments", "--net-positive", *rules],
+            check=True,
+        )
+        candidate.replace(destination)
+
+
+if __name__ == "__main__":
+    main()

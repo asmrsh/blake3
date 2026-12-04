@@ -1,0 +1,15 @@
+[package]
+name = "blake3"
+version = "0.1.0"
+kind = "lib"
+arch = ["x86_64"]
+os = ["linux"]
+abi = "sysv"
+assembler = "gas"
+symbol_prefix = "blake3_"
+description = "Unkeyed, keyed and XOF BLAKE3"
+license = "(CC0-1.0 OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception) AND MIT"
+
+repository = "https://github.com/asmrsh/blake3"
+
+[dependencies]

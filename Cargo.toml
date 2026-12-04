@@ -1,0 +1,22 @@
+[package]
+name = "blake3-reference"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+path = "reference/lib.rs"
+crate-type = ["cdylib"]
+
+[[bin]]
+name = "verify-blake3"
+path = "reference/verify.rs"
+
+[dependencies]
+blake3 = { git = "https://github.com/BLAKE3-team/BLAKE3.git", rev = "3d2992d47ca48a023da9f20dd458d1dadc3ab895", default-features = false, features = ["pure"] }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
