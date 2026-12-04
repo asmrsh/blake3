@@ -103,8 +103,9 @@
 
     .att_syntax
     .file	"blake3_reference.e696fb1c2563b0f7-cgu.0"
+.globl blake3_hash, blake3_hash_xof, blake3_keyed_hash
+
     .section	.text.blake3_hash,"ax",@progbits
-    .globl	blake3_hash
     .p2align	4
     .type	blake3_hash,@function
 blake3_hash: # asmr-api: in: rdi, rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11, xmm0-xmm15 | ret: void
@@ -175,7 +176,6 @@ blake3_hash: # asmr-api: in: rdi, rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi, r
     .cfi_endproc
 
     .section	.text.blake3_hash_xof,"ax",@progbits
-    .globl	blake3_hash_xof
     .p2align	4
     .type	blake3_hash_xof,@function
 blake3_hash_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11, xmm0-xmm15 | ret: void
@@ -847,7 +847,6 @@ blake3_hash_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rs
     .cfi_endproc
 
     .section	.text.blake3_keyed_hash,"ax",@progbits
-    .globl	blake3_keyed_hash
     .p2align	4
     .type	blake3_keyed_hash,@function
 blake3_keyed_hash: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11, xmm0-xmm15 | ret: void
