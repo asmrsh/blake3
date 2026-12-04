@@ -102,6 +102,7 @@ def main() -> None:
         subprocess.run([*command, "--data-runs", "--only-rule", "integer_data_runs"], check=True)
         subprocess.run([*command, "--repeat-data", "--only-rule", "repeated_data"], check=True)
         subprocess.run([*command, "--cfi-runs", "--only-rule", "cfi_runs"], check=True)
+        subprocess.run([*command, "--cfi-runs", "--only-rule", "cfi_stack"], check=True)
         candidate.replace(destination)
 
 
