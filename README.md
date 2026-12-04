@@ -4,6 +4,10 @@ BLAKE3 one-shot hashing, keyed hashing and extendable output. Linux x86-64 SysV 
 
 The upstream pure Rust implementation retains runtime SIMD selection. The assembly uses verified GAS macros for repeated scalar mixing and private memory helpers. C declarations are in [`include/blake3/blake3.h`](include/blake3/blake3.h). In GNU assembly, include `blake3/api.inc`.
 
+### Public API
+
+The installed GAS header contains register contracts and the installed C header supports C and C++. Status or size constants are declared in both headers where applicable. After the sparse index is published, inspect contracts with `asmr reuse api blake3::blake3_hash` or import individual exports with `asmr reuse add blake3::blake3_hash`.
+
 ## Build and verify
 
 ```sh
@@ -14,11 +18,18 @@ asmr build --release
 
 The build consumes the checked-in assembly. The check script uses ASFF 0.6.3 or later and compares every exported entry against the pinned Rust dependency in [Cargo.lock](Cargo.lock). Use `ASMR` and `ASFF` to select local executables.
 
-Run `./tools/export.sh` to regenerate [`src/blake3.s`](src/blake3.s) from [`reference/lib.rs`](reference/lib.rs). The baseline uses rustc 1.100.0, LLVM 23.1.5, opt-level 3, fat LTO and the generic x86-64 target. Export also needs [gas-macro](https://github.com/asmrsh/gas-macros), selectable with `GAS_MACRO`. Original compiler output goes to `.work/llvm/`.
+Run `./tools/export.sh` to regenerate [`src/blake3.s`](src/blake3.s) from [`reference/lib.rs`](reference/lib.rs). The baseline uses rustc 1.100.0, LLVM 23.1.5, opt-level 3, fat LTO and the generic x86-64 target. Export also needs [gas-macro](https://github.com/asmrsh/gas-macros), selectable with `GAS_MACRO`. Raw compiler assembly is saved as `.work/llvm/*.s.raw`. Run `asmr api src` to inspect the public register contracts.
 
 ## Release
 
 `./tools/release.py` checks a cold package import and a libc-free link and run. Add `--registry-checkout /path/to/asmr-index` to run the official offline verifier and `--out .work/release` to write the release asset and index entry. The declared repository is `asmrsh/blake3`, and each release uses its own version tag.
+
+Use the ASMR publisher to prepare sparse exports from this checkout. Use the repository tag in the release URL and upload the generated assets before publishing their index records.
+
+```sh
+python3 /path/to/asmr/scripts/publish-reuse.py --out .work/reuse \
+  --url 'https://github.com/asmrsh/{package}/releases/download/v{version}/{asset}' .
+```
 
 ## License
 

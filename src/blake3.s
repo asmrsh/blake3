@@ -25,8 +25,7 @@
     .globl	blake3_hash
     .p2align	4
     .type	blake3_hash,@function
-blake3_hash:
-.Lfunc_begin0:
+blake3_hash: # asmr-api: in: rdi, rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11, xmm0-xmm15 | ret: void
     .cfi_startproc
     pushq	%rbp
     .cfi_def_cfa_offset 16
@@ -97,8 +96,7 @@ blake3_hash:
     .globl	blake3_keyed
     .p2align	4
     .type	blake3_keyed,@function
-blake3_keyed:
-.Lfunc_begin1:
+blake3_keyed: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11, xmm0-xmm15 | ret: void
     .cfi_startproc
     pushq	%rbp
     .cfi_def_cfa_offset 16
@@ -174,8 +172,7 @@ blake3_keyed:
     .globl	blake3_xof
     .p2align	4
     .type	blake3_xof,@function
-blake3_xof:
-.Lfunc_begin2:
+blake3_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11, xmm0-xmm15 | ret: void
     .cfi_startproc
     pushq	%rbp
     .cfi_def_cfa_offset 16
@@ -847,7 +844,6 @@ blake3_xof:
     .p2align	4
     .type	_RINvCs20BMoXMH99Z_6blake316hash_all_at_onceNtNtB2_4join10SerialJoinEB2_,@function
 _RINvCs20BMoXMH99Z_6blake316hash_all_at_onceNtNtB2_4join10SerialJoinEB2_:
-.Lfunc_begin3:
     .cfi_startproc
     pushq	%rbp
     .cfi_def_cfa_offset 16
@@ -1010,7 +1006,6 @@ _RINvCs20BMoXMH99Z_6blake316hash_all_at_onceNtNtB2_4join10SerialJoinEB2_:
     .p2align	4
     .type	_RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place,@function
 _RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place:
-.Lfunc_begin4:
     .cfi_startproc
     pushq	%rbp
     .cfi_def_cfa_offset 16
@@ -1574,7 +1569,6 @@ _RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place:
     .p2align	4
     .type	_RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place,@function
 _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place:
-.Lfunc_begin5:
     .cfi_startproc
     movdqu	(%rdi), %xmm2
     movdqu	16(%rdi), %xmm0
@@ -2185,7 +2179,6 @@ _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place:
     .p2align	4
     .type	_RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place,@function
 _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place:
-.Lfunc_begin6:
     .cfi_startproc
     movdqu	(%rdi), %xmm2
     movdqu	16(%rdi), %xmm0
@@ -2698,7 +2691,6 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place:
     .p2align	4
     .type	_RNvNvNtNvNtCs20BMoXMH99Z_6blake38platform13avx2_detected8has_avx28init_get10init_inner,@function
 _RNvNvNtNvNtCs20BMoXMH99Z_6blake38platform13avx2_detected8has_avx28init_get10init_inner:
-.Lfunc_begin7:
     .cfi_startproc
     pushq	%rbp
     .cfi_def_cfa_offset 16
@@ -2767,7 +2759,6 @@ _RNvNvNtNvNtCs20BMoXMH99Z_6blake38platform13avx2_detected8has_avx28init_get10ini
     .p2align	4
     .type	_RINvCs20BMoXMH99Z_6blake331compress_subtree_to_parent_nodeNtNtB2_4join10SerialJoinEB2_,@function
 _RINvCs20BMoXMH99Z_6blake331compress_subtree_to_parent_nodeNtNtB2_4join10SerialJoinEB2_:
-.Lfunc_begin8:
     .cfi_startproc
     pushq	%rbp
     .cfi_def_cfa_offset 16
@@ -2915,7 +2906,6 @@ _RINvCs20BMoXMH99Z_6blake331compress_subtree_to_parent_nodeNtNtB2_4join10SerialJ
     .p2align	4
     .type	_RNvMsc_Cs20BMoXMH99Z_6blake3NtB5_10ChunkState6update,@function
 _RNvMsc_Cs20BMoXMH99Z_6blake3NtB5_10ChunkState6update:
-.Lfunc_begin9:
     .cfi_startproc
     pushq	%r15
     .cfi_def_cfa_offset 16
@@ -3096,7 +3086,6 @@ _RNvMsc_Cs20BMoXMH99Z_6blake3NtB5_10ChunkState6update:
     .p2align	4
     .type	_RINvCs20BMoXMH99Z_6blake321compress_subtree_wideNtNtB2_4join10SerialJoinEB2_,@function
 _RINvCs20BMoXMH99Z_6blake321compress_subtree_wideNtNtB2_4join10SerialJoinEB2_:
-.Lfunc_begin10:
     .cfi_startproc
     pushq	%rbp
     .cfi_def_cfa_offset 16
@@ -3801,7 +3790,6 @@ _RINvCs20BMoXMH99Z_6blake321compress_subtree_wideNtNtB2_4join10SerialJoinEB2_:
     .p2align	4
     .type	_RNvCs20BMoXMH99Z_6blake325compress_parents_parallel,@function
 _RNvCs20BMoXMH99Z_6blake325compress_parents_parallel:
-.Lfunc_begin11:
     .cfi_startproc
     pushq	%rbp
     .cfi_def_cfa_offset 16
@@ -4109,7 +4097,6 @@ _RNvCs20BMoXMH99Z_6blake325compress_parents_parallel:
     .p2align	4
     .type	_RNvNtCs20BMoXMH99Z_6blake34sse25hash4,@function
 _RNvNtCs20BMoXMH99Z_6blake34sse25hash4:
-.Lfunc_begin12:
     .cfi_startproc
     pushq	%rbp
     .cfi_def_cfa_offset 16
@@ -5889,7 +5876,6 @@ _RNvNtCs20BMoXMH99Z_6blake34sse25hash4:
     .p2align	4
     .type	_RINvNtCs20BMoXMH99Z_6blake35sse419hash_manyKj40_EB4_,@function
 _RINvNtCs20BMoXMH99Z_6blake35sse419hash_manyKj40_EB4_:
-.Lfunc_begin13:
     .cfi_startproc
     pushq	%rbp
     .cfi_def_cfa_offset 16
@@ -6004,7 +5990,6 @@ _RINvNtCs20BMoXMH99Z_6blake35sse419hash_manyKj40_EB4_:
     .p2align	4
     .type	_RINvNtCs20BMoXMH99Z_6blake34avx29hash_manyKj40_EB4_,@function
 _RINvNtCs20BMoXMH99Z_6blake34avx29hash_manyKj40_EB4_:
-.Lfunc_begin14:
     .cfi_startproc
     pushq	%rbp
     .cfi_def_cfa_offset 16
@@ -6205,7 +6190,6 @@ _RINvNtCs20BMoXMH99Z_6blake34avx29hash_manyKj40_EB4_:
     .p2align	4
     .type	_RNvNtCs20BMoXMH99Z_6blake35sse415hash4,@function
 _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
-.Lfunc_begin15:
     .cfi_startproc
     pushq	%rbp
     .cfi_def_cfa_offset 16
@@ -8030,7 +8014,6 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     .p2align	4
     .type	_RNvNtCs20BMoXMH99Z_6blake34avx25hash8,@function
 _RNvNtCs20BMoXMH99Z_6blake34avx25hash8:
-.Lfunc_begin16:
     .cfi_startproc
     pushq	%rbp
     .cfi_def_cfa_offset 16
@@ -9671,7 +9654,6 @@ _RNvNtCs20BMoXMH99Z_6blake34avx25hash8:
     .p2align	4
     .type	_RINvNtCs20BMoXMH99Z_6blake35sse419hash_manyKj400_EB4_,@function
 _RINvNtCs20BMoXMH99Z_6blake35sse419hash_manyKj400_EB4_:
-.Lfunc_begin17:
     .cfi_startproc
     pushq	%rbp
     .cfi_def_cfa_offset 16
@@ -9898,7 +9880,6 @@ _RINvNtCs20BMoXMH99Z_6blake35sse419hash_manyKj400_EB4_:
     .p2align	4
     .type	_RINvNtCs20BMoXMH99Z_6blake34avx29hash_manyKj400_EB4_,@function
 _RINvNtCs20BMoXMH99Z_6blake34avx29hash_manyKj400_EB4_:
-.Lfunc_begin18:
     .cfi_startproc
     pushq	%rbp
     .cfi_def_cfa_offset 16
@@ -9985,7 +9966,6 @@ _RINvNtCs20BMoXMH99Z_6blake34avx29hash_manyKj400_EB4_:
     .p2align	4
     .type	_RNvNtNtNtCs8uuN1nrGffB_4core9core_arch3x865xsave7__xgetbv,@function
 _RNvNtNtNtCs8uuN1nrGffB_4core9core_arch3x865xsave7__xgetbv:
-.Lfunc_begin19:
     .cfi_startproc
     xorl	%ecx, %ecx
     xgetbv
@@ -10007,7 +9987,6 @@ _RNvNtNtNtCs8uuN1nrGffB_4core9core_arch3x865xsave7__xgetbv:
     .p2align	4
     .type	_RNvMNtCs20BMoXMH99Z_6blake38platformNtB2_8Platform12compress_xof,@function
 _RNvMNtCs20BMoXMH99Z_6blake38platformNtB2_8Platform12compress_xof:
-.Lfunc_begin20:
     .cfi_startproc
     pushq	%rbp
     .cfi_def_cfa_offset 16
@@ -11213,7 +11192,6 @@ _RNvMNtCs20BMoXMH99Z_6blake38platformNtB2_8Platform12compress_xof:
     .p2align	4
     .type	_RNvNtCs20BMoXMH99Z_6blake35sse4112compress_xof,@function
 _RNvNtCs20BMoXMH99Z_6blake35sse4112compress_xof:
-.Lfunc_begin21:
     .cfi_startproc
     pushq	%rax
     .cfi_def_cfa_offset 16
@@ -11734,7 +11712,6 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4112compress_xof:
     .p2align	4
     .type	_RNvMsf_Cs20BMoXMH99Z_6blake3NtB5_6Hasher14merge_cv_stack,@function
 _RNvMsf_Cs20BMoXMH99Z_6blake3NtB5_6Hasher14merge_cv_stack:
-.Lfunc_begin22:
     .cfi_startproc
     pushq	%rbp
     .cfi_def_cfa_offset 16
@@ -11901,7 +11878,6 @@ _RNvMsf_Cs20BMoXMH99Z_6blake3NtB5_6Hasher14merge_cv_stack:
     .section	.text.unlikely._RNvNtCs8uuN1nrGffB_4core9panicking19assert_failed_inner,"ax",@progbits
     .type	_RNvNtCs8uuN1nrGffB_4core9panicking19assert_failed_inner,@function
 _RNvNtCs8uuN1nrGffB_4core9panicking19assert_failed_inner:
-.Lfunc_begin23:
     .cfi_startproc
     pushq	%rbp
     .cfi_def_cfa_offset 16
@@ -11919,7 +11895,6 @@ _RNvNtCs8uuN1nrGffB_4core9panicking19assert_failed_inner:
     .p2align	4
     .type	_RNvNtCs8uuN1nrGffB_4core9panicking9panic_fmt,@function
 _RNvNtCs8uuN1nrGffB_4core9panicking9panic_fmt:
-.Lfunc_begin24:
     .cfi_startproc
     #APP
 
@@ -11935,7 +11910,6 @@ _RNvNtCs8uuN1nrGffB_4core9panicking9panic_fmt:
     .section	.text.unlikely._RINvNtCs8uuN1nrGffB_4core9panicking13assert_failedyyEB4_,"ax",@progbits
     .type	_RINvNtCs8uuN1nrGffB_4core9panicking13assert_failedyyEB4_,@function
 _RINvNtCs8uuN1nrGffB_4core9panicking13assert_failedyyEB4_:
-.Lfunc_begin25:
     .cfi_startproc
     pushq	%rbp
     .cfi_def_cfa_offset 16
@@ -11953,7 +11927,6 @@ _RINvNtCs8uuN1nrGffB_4core9panicking13assert_failedyyEB4_:
     .p2align	4
     .type	_RNvNtNtCs8uuN1nrGffB_4core5slice5index16slice_index_fail,@function
 _RNvNtNtCs8uuN1nrGffB_4core5slice5index16slice_index_fail:
-.Lfunc_begin26:
     .cfi_startproc
     pushq	%rbp
     .cfi_def_cfa_offset 16
@@ -11970,7 +11943,6 @@ _RNvNtNtCs8uuN1nrGffB_4core5slice5index16slice_index_fail:
     .section	.text.unlikely._RNvNtCs8uuN1nrGffB_4core9panicking18panic_bounds_check,"ax",@progbits
     .type	_RNvNtCs8uuN1nrGffB_4core9panicking18panic_bounds_check,@function
 _RNvNtCs8uuN1nrGffB_4core9panicking18panic_bounds_check:
-.Lfunc_begin27:
     .cfi_startproc
     pushq	%rbp
     .cfi_def_cfa_offset 16
@@ -11988,7 +11960,6 @@ _RNvNtCs8uuN1nrGffB_4core9panicking18panic_bounds_check:
     .p2align	4
     .type	_RNvNtCs8uuN1nrGffB_4core6option13unwrap_failed,@function
 _RNvNtCs8uuN1nrGffB_4core6option13unwrap_failed:
-.Lfunc_begin28:
     .cfi_startproc
     pushq	%rbp
     .cfi_def_cfa_offset 16
@@ -12006,7 +11977,6 @@ _RNvNtCs8uuN1nrGffB_4core6option13unwrap_failed:
     .p2align	4
     .type	_RNvNtCs8uuN1nrGffB_4core6result13unwrap_failed,@function
 _RNvNtCs8uuN1nrGffB_4core6result13unwrap_failed:
-.Lfunc_begin29:
     .cfi_startproc
     pushq	%rbp
     .cfi_def_cfa_offset 16
@@ -12024,7 +11994,6 @@ _RNvNtCs8uuN1nrGffB_4core6result13unwrap_failed:
     .p2align	4
     .type	_RNvNvNtCs8uuN1nrGffB_4core5slice20copy_from_slice_impl17len_mismatch_fail,@function
 _RNvNvNtCs8uuN1nrGffB_4core5slice20copy_from_slice_impl17len_mismatch_fail:
-.Lfunc_begin30:
     .cfi_startproc
     pushq	%rbp
     .cfi_def_cfa_offset 16
@@ -12095,7 +12064,6 @@ asmr_private_memcpy:
     rep movsb
     ret
 .size asmr_private_memcpy, .-asmr_private_memcpy
-
 # SysV memset. The ABI guarantees the direction flag is clear.
 .section .text.asmr_memset,"ax",@progbits
 .type asmr_private_memset,@function

@@ -42,12 +42,13 @@ def main() -> None:
         r"\t.p2align\t\1", source, flags=re.MULTILINE,
     )
     source = re.sub(r"^\t", "    ", source, flags=re.MULTILINE)
+    source = re.sub(r"^\.Lfunc_begin[0-9]+:\n", "", source, flags=re.MULTILINE)
     imports = undefined_symbols(source)
     imports.discard("_GLOBAL_OFFSET_TABLE_")  # ELF linker-provided pseudo-symbol.
+    unsupported = imports - {"memcpy", "memset"}
+    if unsupported:
+        raise SystemExit(f"{package}: unexpected undefined symbols {sorted(unsupported)}")
     for symbol in sorted(imports):
-        helper = pathlib.Path("tools/runtime", symbol + ".inc.in")
-        if not helper.is_file():
-            raise SystemExit(f"{package}: unexpected undefined symbol {symbol}")
         source = re.sub(
             rf"^([ \t]*(?:callq?|jmpq?)[ \t]+\*?){re.escape(symbol)}"
             r"(@GOTPCREL|@PLT)?(?=[( \t\n]|$)",
@@ -55,10 +56,18 @@ def main() -> None:
             + ("@GOTPCREL" if match[2] == "@GOTPCREL" else ""),
             source, flags=re.MULTILINE,
         )
-        source += "\n" + helper.read_text()
+    if imports:
+        source += "\n" + pathlib.Path("tools/memory.inc.in").read_text()
     remaining = undefined_symbols(source) - {"_GLOBAL_OFFSET_TABLE_"}
     if remaining:
         raise SystemExit(f"{package}: unresolved symbols {sorted(remaining)}")
+    api = pathlib.Path("include", package, "api.inc").read_text()
+    contracts = dict(re.findall(r"^\.extern[ \t]+(\w+)[ \t]+#[ \t]+(in: .+)$", api, re.M))
+    exports = set(re.findall(r"^[ \t]*\.globl[ \t]+(\w+)$", source, re.M))
+    if exports != contracts.keys():
+        raise SystemExit(f"{package}: API differs from exported symbols {sorted(exports ^ contracts.keys())}")
+    for symbol, contract in contracts.items():
+        source = source.replace(f"\n{symbol}:\n", f"\n{symbol}: # asmr-api: {contract}\n")
     header = (
         f"# Generated from reference/ with tools/export.sh.\n"
         "# The reference toolchain and upstream commits are recorded in README.md and Cargo.lock.\n"

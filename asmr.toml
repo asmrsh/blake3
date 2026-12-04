@@ -13,3 +13,8 @@ license = "(CC0-1.0 OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception) AND MIT"
 repository = "https://github.com/asmrsh/blake3"
 
 [dependencies]
+
+[reuse]
+code_fingerprints = true
+split_local_sections = true
+constant_prefixes = ["BLAKE3_"]

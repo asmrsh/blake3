@@ -8,7 +8,7 @@ int verify_freestanding(void) {
         0x48, 0xc5, 0x58, 0x46, 0x5d, 0x79, 0xdb, 0x03,
         0xfd, 0x35, 0x9c, 0x6c, 0xd5, 0xbd, 0x9d, 0x85,
     };
-    uint8_t output[32];
+    uint8_t output[BLAKE3_OUT_LEN];
     blake3_hash(input, 3, output);
     for (size_t i = 0; i < sizeof(digest); ++i) {
         if (output[i] != digest[i]) return 5;

@@ -1,9 +1,0 @@
-# SysV memcpy. The ABI guarantees the direction flag is clear.
-.section .text.asmr_memcpy,"ax",@progbits
-.type asmr_private_memcpy,@function
-asmr_private_memcpy:
-    movq %rdi, %rax
-    movq %rdx, %rcx
-    rep movsb
-    ret
-.size asmr_private_memcpy, .-asmr_private_memcpy

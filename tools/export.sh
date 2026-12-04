@@ -13,5 +13,5 @@ fi
 mkdir -p .work/llvm
 raw="$PWD/.work/llvm/$name"
 ASMR_EXPORT_STAMP=$(date +%s%N) cargo rustc --locked --release --lib -- \
-    -C target-cpu=x86-64 --emit="asm=$raw.s,obj=$raw.o,link"
-python3 tools/import_assembly.py "$name" "$raw.s" "src/$name.s"
+    -C target-cpu=x86-64 --emit="asm=$raw.s.raw,obj=$raw.o,link"
+python3 tools/import_assembly.py "$name" "$raw.s.raw" "src/$name.s"
