@@ -27,7 +27,7 @@ Run `./tools/export.sh` to regenerate [`src/blake3.s`](src/blake3.s) from [`refe
 Use the ASMR publisher to prepare sparse exports from this checkout. Use the repository tag in the release URL and upload the generated assets before publishing their index records.
 
 ```sh
-python3 /path/to/asmr/scripts/publish-reuse.py --out .work/reuse \
+python3 /path/to/asmr/scripts/publish-reuse.py --compress --bundle --out .work/reuse \
   --url 'https://github.com/asmrsh/{package}/releases/download/v{version}/{asset}' .
 ```
 
