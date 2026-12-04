@@ -153,3 +153,47 @@
     vpshufb \mask, \sum, \right
     vpxor \left, \right, \result
 .endm
+
+# Load one block into four unaligned XMM vectors.
+.macro b3_load4 base, a, b, c, d, offset=0
+    movups (\offset+0)(\base), \a
+    movups (\offset+16)(\base), \b
+    movups (\offset+32)(\base), \c
+    movups (\offset+48)(\base), \d
+.endm
+
+# Store four unaligned XMM vectors in ascending address order.
+.macro b3_store4 base, a, b, c, d, offset=0
+    movdqu \a, (\offset+0)(\base)
+    movdqu \b, (\offset+16)(\base)
+    movdqu \c, (\offset+32)(\base)
+    movdqu \d, (\offset+48)(\base)
+.endm
+
+# Split the interleaved 32-bit lanes into low and high halves.
+.macro b3_unpack_dq a, b, low
+    movdqa \a, \low
+    punpckldq \b, \low
+    punpckhdq \b, \a
+.endm
+
+# Split the interleaved 64-bit lanes into low and high halves.
+.macro b3_unpack_qdq a, b, low
+    movdqa \a, \low
+    punpcklqdq \b, \low
+    punpckhqdq \b, \a
+.endm
+
+# Accumulate two packed words and permute a copy of the sum.
+.macro b3_add2_permute first, second, sum, mask, copy
+    paddd \first, \sum
+    paddd \second, \sum
+    pshufd $\mask, \sum, \copy
+.endm
+
+# Accumulate two packed words and copy the sum.
+.macro b3_add2_copy first, second, sum, copy
+    paddd \first, \sum
+    paddd \second, \sum
+    movdqa \sum, \copy
+.endm
