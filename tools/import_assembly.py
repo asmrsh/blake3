@@ -66,6 +66,10 @@ def main() -> None:
     exports = set(re.findall(r"^[ \t]*\.globl[ \t]+(\w+)$", source, re.M))
     if exports != contracts.keys():
         raise SystemExit(f"{package}: API differs from exported symbols {sorted(exports ^ contracts.keys())}")
+    c_header = pathlib.Path("include", package, f"{package}.h").read_text()
+    prototypes = set(re.findall(rf"^\w+[ \t]+({re.escape(package)}_\w+)[ \t]*\(", c_header, re.M))
+    if prototypes != exports:
+        raise SystemExit(f"{package}: C prototypes differ from exported symbols {sorted(exports ^ prototypes)}")
     for symbol, contract in contracts.items():
         source = source.replace(f"\n{symbol}:\n", f"\n{symbol}: # asmr-api: {contract}\n")
     header = (

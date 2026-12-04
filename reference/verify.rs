@@ -1,7 +1,7 @@
 unsafe extern "C" {
     fn blake3_hash(p: *const u8, n: usize, out: *mut [u8; 32]);
-    fn blake3_keyed(p: *const u8, n: usize, key: *const [u8; 32], out: *mut [u8; 32]);
-    fn blake3_xof(p: *const u8, n: usize, out: *mut u8, length: usize);
+    fn blake3_keyed_hash(p: *const u8, n: usize, key: *const [u8; 32], out: *mut [u8; 32]);
+    fn blake3_hash_xof(p: *const u8, n: usize, out: *mut u8, length: usize);
 }
 
 fn verify_blake3(data: &[u8]) {
@@ -12,7 +12,7 @@ fn verify_blake3(data: &[u8]) {
         let mut keyed = [0; 32];
         unsafe {
             blake3_hash(input.as_ptr(), n, &mut hash);
-            blake3_keyed(input.as_ptr(), n, &key, &mut keyed);
+            blake3_keyed_hash(input.as_ptr(), n, &key, &mut keyed);
         }
         assert_eq!(&hash, blake3::hash(input).as_bytes());
         assert_eq!(&keyed, blake3::keyed_hash(&key, input).as_bytes());
@@ -23,7 +23,7 @@ fn verify_blake3(data: &[u8]) {
                 .update(input)
                 .finalize_xof()
                 .fill(&mut expected[..length]);
-            unsafe { blake3_xof(input.as_ptr(), n, actual.as_mut_ptr(), length) };
+            unsafe { blake3_hash_xof(input.as_ptr(), n, actual.as_mut_ptr(), length) };
             assert_eq!(actual, expected);
         }
     }

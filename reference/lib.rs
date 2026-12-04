@@ -11,7 +11,7 @@ pub unsafe extern "C" fn blake3_hash(p: *const u8, n: usize, out: *mut [u8; 32])
 }
 
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn blake3_keyed(
+pub unsafe extern "C" fn blake3_keyed_hash(
     p: *const u8,
     n: usize,
     key: *const [u8; 32],
@@ -23,7 +23,7 @@ pub unsafe extern "C" fn blake3_keyed(
 }
 
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn blake3_xof(p: *const u8, n: usize, out: *mut u8, length: usize) {
+pub unsafe extern "C" fn blake3_hash_xof(p: *const u8, n: usize, out: *mut u8, length: usize) {
     let input = unsafe { slice::from_raw_parts(p, n) };
     let output = unsafe { slice::from_raw_parts_mut(out, length) };
     blake3::Hasher::new()

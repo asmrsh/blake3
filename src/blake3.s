@@ -92,87 +92,11 @@ blake3_hash: # asmr-api: in: rdi, rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi, r
     .size	blake3_hash, .Lfunc_end0-blake3_hash
     .cfi_endproc
 
-    .section	.text.blake3_keyed,"ax",@progbits
-    .globl	blake3_keyed
+    .section	.text.blake3_hash_xof,"ax",@progbits
+    .globl	blake3_hash_xof
     .p2align	4
-    .type	blake3_keyed,@function
-blake3_keyed: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11, xmm0-xmm15 | ret: void
-    .cfi_startproc
-    pushq	%rbp
-    .cfi_def_cfa_offset 16
-    .cfi_offset %rbp, -16
-    movq	%rsp, %rbp
-    .cfi_def_cfa_register %rbp
-    pushq	%rbx
-    andq	$-64, %rsp
-    subq	$256, %rsp
-    .cfi_offset %rbx, -24
-    movq	%rcx, %rbx
-    movq	%rsi, %rax
-    movq	%rdi, %rsi
-    movups	(%rdx), %xmm0
-    movaps	%xmm0, 32(%rsp)
-    movups	16(%rdx), %xmm0
-    movaps	%xmm0, 48(%rsp)
-    leaq	64(%rsp), %rdi
-    leaq	32(%rsp), %rcx
-    movq	%rax, %rdx
-    movl	$16, %r8d
-    callq	_RINvCs20BMoXMH99Z_6blake316hash_all_at_onceNtNtB2_4join10SerialJoinEB2_
-    movaps	128(%rsp), %xmm0
-    movaps	144(%rsp), %xmm1
-    movaps	%xmm1, 16(%rsp)
-    movaps	%xmm0, (%rsp)
-    movzbl	168(%rsp), %ecx
-    movzbl	169(%rsp), %eax
-    orb	$8, %al
-    movzbl	170(%rsp), %edx
-    leal	-2(%rdx), %esi
-    cmpl	$2, %esi
-    jae	.LBB1_1
-    movzbl	%cl, %edx
-    movzbl	%al, %r8d
-    movq	%rsp, %rdi
-    leaq	64(%rsp), %rsi
-    xorl	%ecx, %ecx
-    callq	_RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
-    jmp	.LBB1_5
-.LBB1_1:
-    testl	%edx, %edx
-    jne	.LBB1_3
-    movzbl	%cl, %edx
-    movzbl	%al, %r8d
-    movq	%rsp, %rdi
-    leaq	64(%rsp), %rsi
-    xorl	%ecx, %ecx
-    callq	_RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
-    jmp	.LBB1_5
-.LBB1_3:
-    movzbl	%cl, %edx
-    movzbl	%al, %r8d
-    movq	%rsp, %rdi
-    leaq	64(%rsp), %rsi
-    xorl	%ecx, %ecx
-    callq	_RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
-.LBB1_5:
-    movaps	(%rsp), %xmm0
-    movaps	16(%rsp), %xmm1
-    movups	%xmm0, (%rbx)
-    movups	%xmm1, 16(%rbx)
-    leaq	-8(%rbp), %rsp
-    popq	%rbx
-    popq	%rbp
-    .cfi_def_cfa %rsp, 8
-    retq
-.Lfunc_end1:
-    .size	blake3_keyed, .Lfunc_end1-blake3_keyed
-    .cfi_endproc
-
-    .section	.text.blake3_xof,"ax",@progbits
-    .globl	blake3_xof
-    .p2align	4
-    .type	blake3_xof,@function
-blake3_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11, xmm0-xmm15 | ret: void
+    .type	blake3_hash_xof,@function
+blake3_hash_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11, xmm0-xmm15 | ret: void
     .cfi_startproc
     pushq	%rbp
     .cfi_def_cfa_offset 16
@@ -198,19 +122,19 @@ blake3_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rsi, rd
     movzbl	_RNvNtNvNtCs20BMoXMH99Z_6blake38platform13avx2_detected8has_avx27STORAGE.0(%rip), %eax
     movb	$3, %bl
     cmpb	$1, %al
-    je	.LBB2_7
+    je	.LBB1_7
     movzbl	%al, %eax
     cmpl	$255, %eax
-    je	.LBB2_2
-.LBB2_3:
+    je	.LBB1_2
+.LBB1_3:
     movzbl	_RNvNtNvNtCs20BMoXMH99Z_6blake38platform14sse41_detected9has_sse417STORAGE.0(%rip), %eax
     cmpb	$-1, %al
-    je	.LBB2_4
+    je	.LBB1_4
     cmpb	$1, %al
     sete	%bl
-.LBB2_6:
+.LBB1_6:
     incb	%bl
-.LBB2_7:
+.LBB1_7:
     xorps	%xmm2, %xmm2
     movaps	%xmm2, 304(%rsp)
     movaps	%xmm2, 288(%rsp)
@@ -236,11 +160,11 @@ blake3_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rsi, rd
     leaq	748(%rsp), %rax
     movq	%rax, 56(%rsp)
     cmpq	$1025, %r13
-    jb	.LBB2_8
+    jb	.LBB1_8
     xorl	%ebx, %ebx
     leaq	576(%rsp), %r14
     .p2align	4
-.LBB2_15:
+.LBB1_15:
     movq	%r13, %rax
     shrq	%rax
     movl	$127, %ecx
@@ -252,14 +176,14 @@ blake3_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rsi, rd
     movq	%rbx, %rcx
     shlq	$10, %rcx
     .p2align	4
-.LBB2_16:
+.LBB1_16:
     movq	%rax, %r15
     leaq	-1(%rax), %rdx
     shrq	%rax
     testq	%rcx, %rdx
-    jne	.LBB2_16
+    jne	.LBB1_16
     cmpq	$1025, %r15
-    jae	.LBB2_18
+    jae	.LBB1_18
     movzwl	682(%rsp), %eax
     leaq	704(%rsp), %rcx
     movaps	(%rcx), %xmm0
@@ -311,15 +235,15 @@ blake3_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rsi, rd
     movzbl	%dl, %edx
     movzbl	%al, %r8d
     cmpl	$2, %edi
-    jae	.LBB2_23
+    jae	.LBB1_23
     leaq	544(%rsp), %rdi
     leaq	64(%rsp), %rsi
     callq	_RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
-    jmp	.LBB2_27
+    jmp	.LBB1_27
     .p2align	4
-.LBB2_18:
+.LBB1_18:
     cmpq	%r15, %r13
-    jb	.LBB2_62
+    jb	.LBB1_62
     movzbl	682(%rsp), %r9d
     movzbl	683(%rsp), %eax
     movl	%eax, (%rsp)
@@ -334,7 +258,7 @@ blake3_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rsi, rd
     callq	_RNvMsf_Cs20BMoXMH99Z_6blake3NtB5_6Hasher14merge_cv_stack
     movl	744(%rsp), %eax
     cmpq	$55, %rax
-    jae	.LBB2_61
+    jae	.LBB1_61
     movq	%rax, %rcx
     shlq	$5, %rcx
     movups	256(%rsp), %xmm0
@@ -351,7 +275,7 @@ blake3_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rsi, rd
     callq	_RNvMsf_Cs20BMoXMH99Z_6blake3NtB5_6Hasher14merge_cv_stack
     movl	744(%rsp), %eax
     cmpq	$55, %rax
-    jae	.LBB2_61
+    jae	.LBB1_61
     movq	%rax, %rcx
     shlq	$5, %rcx
     leaq	288(%rsp), %rdx
@@ -359,19 +283,19 @@ blake3_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rsi, rd
     movups	16(%rdx), %xmm1
     movups	%xmm1, 16(%rbx,%rcx)
     movups	%xmm0, (%rbx,%rcx)
-    jmp	.LBB2_29
+    jmp	.LBB1_29
     .p2align	4
-.LBB2_23:
+.LBB1_23:
     leaq	544(%rsp), %rdi
     cmpl	$1, %esi
-    jne	.LBB2_24
+    jne	.LBB1_24
     leaq	64(%rsp), %rsi
     callq	_RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
-    jmp	.LBB2_27
-.LBB2_24:
+    jmp	.LBB1_27
+.LBB1_24:
     leaq	64(%rsp), %rsi
     callq	_RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
-.LBB2_27:
+.LBB1_27:
     movaps	544(%rsp), %xmm0
     movaps	%xmm0, 240(%rsp)
     movaps	560(%rsp), %xmm0
@@ -381,7 +305,7 @@ blake3_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rsi, rd
     callq	_RNvMsf_Cs20BMoXMH99Z_6blake3NtB5_6Hasher14merge_cv_stack
     movl	744(%rsp), %eax
     cmpq	$55, %rax
-    jae	.LBB2_61
+    jae	.LBB1_61
     movq	%rax, %rcx
     shlq	$5, %rcx
     leaq	748(%rsp), %rdx
@@ -389,7 +313,7 @@ blake3_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rsi, rd
     movups	%xmm0, (%rdx,%rcx)
     movaps	496(%rsp), %xmm0
     movups	%xmm0, 16(%rdx,%rcx)
-.LBB2_29:
+.LBB1_29:
     incl	%eax
     movl	%eax, 744(%rsp)
     leaq	576(%rsp), %r14
@@ -399,14 +323,14 @@ blake3_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rsi, rd
     movq	%rbx, 672(%rsp)
     movq	%r13, %rdx
     subq	%r15, %rdx
-    jb	.LBB2_31
+    jb	.LBB1_31
     addq	%r15, %r12
     movq	%rdx, %r13
     cmpq	$1024, %rdx
-    ja	.LBB2_15
+    ja	.LBB1_15
     testq	%rdx, %rdx
-    je	.LBB2_11
-.LBB2_10:
+    je	.LBB1_11
+.LBB1_10:
     leaq	576(%rsp), %rbx
     movq	%rbx, %rdi
     movq	%r12, %rsi
@@ -414,17 +338,17 @@ blake3_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rsi, rd
     movq	672(%rsp), %rsi
     movq	%rbx, %rdi
     callq	_RNvMsf_Cs20BMoXMH99Z_6blake3NtB5_6Hasher14merge_cv_stack
-.LBB2_11:
+.LBB1_11:
     cmpq	$0, 736(%rsp)
-    jne	.LBB2_60
+    jne	.LBB1_60
     movl	744(%rsp), %esi
     testq	%rsi, %rsi
-    je	.LBB2_13
+    je	.LBB1_13
     movzbl	680(%rsp), %eax
     movzbl	681(%rsp), %ecx
     movl	%eax, %edx
     orb	%cl, %dl
-    je	.LBB2_33
+    je	.LBB1_33
     movzbl	682(%rsp), %r12d
     testb	%cl, %cl
     sete	%dil
@@ -459,8 +383,8 @@ blake3_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rsi, rd
     movq	%rsi, %r15
     leaq	-1(%r15), %rbx
     cmpq	%rsi, %rbx
-    jae	.LBB2_59
-.LBB2_37:
+    jae	.LBB1_59
+.LBB1_37:
     movq	%rbx, %rdx
     shlq	$5, %rdx
     addq	%rdx, 56(%rsp)
@@ -473,19 +397,19 @@ blake3_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rsi, rd
     leal	-2(%rdx), %r13d
     cmpl	$2, %r13d
     movq	%rdx, 496(%rsp)
-    jae	.LBB2_38
+    jae	.LBB1_38
     movzbl	%al, %edx
     movzbl	%dil, %r8d
     leaq	256(%rsp), %rdi
     leaq	64(%rsp), %rsi
     callq	_RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
-    jmp	.LBB2_41
-.LBB2_8:
+    jmp	.LBB1_41
+.LBB1_8:
     movq	%r13, %rdx
     testq	%rdx, %rdx
-    jne	.LBB2_10
-    jmp	.LBB2_11
-.LBB2_13:
+    jne	.LBB1_10
+    jmp	.LBB1_11
+.LBB1_13:
     cmpb	$0, 681(%rsp)
     sete	%al
     orb	682(%rsp), %al
@@ -509,20 +433,20 @@ blake3_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rsi, rd
     movq	%rdx, 352(%rsp)
     movb	%al, 361(%rsp)
     movb	%sil, 362(%rsp)
-    jmp	.LBB2_50
-.LBB2_38:
+    jmp	.LBB1_50
+.LBB1_38:
     testl	%edx, %edx
-    jne	.LBB2_39
+    jne	.LBB1_39
     movzbl	%al, %edx
     movzbl	%dil, %r8d
     leaq	256(%rsp), %rdi
     leaq	64(%rsp), %rsi
     callq	_RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
-    jmp	.LBB2_41
-.LBB2_33:
+    jmp	.LBB1_41
+.LBB1_33:
     leaq	-2(%rsi), %r15
     cmpq	$1, %rsi
-    je	.LBB2_64
+    je	.LBB1_64
     movq	%r15, %rax
     shlq	$5, %rax
     movq	%rsi, %rcx
@@ -565,24 +489,24 @@ blake3_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rsi, rd
     movb	%dil, 240(%rsp)
     movb	%dil, 170(%rsp)
     testq	%r15, %r15
-    je	.LBB2_49
+    je	.LBB1_49
     movl	%edx, %r12d
     movb	$64, %al
     xorl	%ecx, %ecx
     movl	%edx, %edi
     leaq	-1(%r15), %rbx
     cmpq	%rsi, %rbx
-    jb	.LBB2_37
-.LBB2_59:
+    jb	.LBB1_37
+.LBB1_59:
     movq	%rbx, %rdi
     callq	_RNvNtCs8uuN1nrGffB_4core9panicking18panic_bounds_check
-.LBB2_39:
+.LBB1_39:
     movzbl	%al, %edx
     movzbl	%dil, %r8d
     leaq	256(%rsp), %rdi
     leaq	64(%rsp), %rsi
     callq	_RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
-.LBB2_41:
+.LBB1_41:
     movaps	256(%rsp), %xmm0
     movaps	272(%rsp), %xmm1
     movq	56(%rsp), %rax
@@ -604,22 +528,22 @@ blake3_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rsi, rd
     movzbl	240(%rsp), %eax
     movb	%al, 170(%rsp)
     testq	%rbx, %rbx
-    je	.LBB2_49
+    je	.LBB1_49
     shlq	$5, %r15
     leaq	576(%rsp), %rax
     addq	%rax, %r15
     addq	$108, %r15
     movzbl	%r12b, %r14d
-    jmp	.LBB2_43
+    jmp	.LBB1_43
     .p2align	4
-.LBB2_47:
+.LBB1_47:
     leaq	256(%rsp), %rdi
     leaq	64(%rsp), %rsi
     movl	$64, %edx
     xorl	%ecx, %ecx
     movl	%r14d, %r8d
     callq	_RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
-.LBB2_48:
+.LBB1_48:
     decq	%rbx
     movaps	256(%rsp), %xmm0
     movaps	272(%rsp), %xmm1
@@ -642,33 +566,33 @@ blake3_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rsi, rd
     movb	%al, 170(%rsp)
     addq	$-32, %r15
     testq	%rbx, %rbx
-    je	.LBB2_49
-.LBB2_43:
+    je	.LBB1_49
+.LBB1_43:
     movaps	(%rcx), %xmm0
     movaps	16(%rcx), %xmm1
     movaps	%xmm1, 272(%rsp)
     movaps	%xmm0, 256(%rsp)
     cmpl	$2, %r13d
-    jb	.LBB2_47
+    jb	.LBB1_47
     cmpl	$1, 496(%rsp)
-    jne	.LBB2_45
+    jne	.LBB1_45
     leaq	256(%rsp), %rdi
     leaq	64(%rsp), %rsi
     movl	$64, %edx
     xorl	%ecx, %ecx
     movl	%r14d, %r8d
     callq	_RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
-    jmp	.LBB2_48
+    jmp	.LBB1_48
     .p2align	4
-.LBB2_45:
+.LBB1_45:
     leaq	256(%rsp), %rdi
     leaq	64(%rsp), %rsi
     movl	$64, %edx
     xorl	%ecx, %ecx
     movl	%r14d, %r8d
     callq	_RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
-    jmp	.LBB2_48
-.LBB2_49:
+    jmp	.LBB1_48
+.LBB1_49:
     movaps	176(%rsp), %xmm0
     movaps	%xmm0, 368(%rsp)
     movq	160(%rsp), %rax
@@ -695,21 +619,21 @@ blake3_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rsi, rd
     movaps	%xmm2, 288(%rsp)
     movaps	%xmm1, 272(%rsp)
     movaps	%xmm0, 256(%rsp)
-.LBB2_50:
+.LBB1_50:
     movb	$0, 384(%rsp)
     movq	520(%rsp), %r15
     testq	%r15, %r15
     movq	536(%rsp), %r14
-    je	.LBB2_58
+    je	.LBB1_58
     movq	%r15, %rax
     shrq	$6, %rax
-    je	.LBB2_57
+    je	.LBB1_57
     movq	%rax, 528(%rsp)
     movabsq	$9223372036854775744, %r12
     movq	352(%rsp), %rax
     movq	%rax, 56(%rsp)
     andq	%r15, %r12
-    je	.LBB2_55
+    je	.LBB1_55
     movzbl	361(%rsp), %eax
     orb	$8, %al
     xorl	%r13d, %r13d
@@ -720,7 +644,7 @@ blake3_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rsi, rd
     movzbl	360(%rsp), %r15d
     movq	56(%rsp), %rbx
     .p2align	4
-.LBB2_54:
+.LBB1_54:
     movl	240(%rsp), %eax
     movl	%eax, (%rsp)
     leaq	64(%rsp), %rdi
@@ -741,16 +665,16 @@ blake3_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rsi, rd
     incq	%rbx
     addq	$64, %r13
     cmpq	%r13, %r12
-    jne	.LBB2_54
-.LBB2_55:
+    jne	.LBB1_54
+.LBB1_55:
     movq	56(%rsp), %rax
     addq	528(%rsp), %rax
     movq	%rax, 352(%rsp)
     movq	520(%rsp), %r15
     andq	$63, %r15
-    je	.LBB2_58
+    je	.LBB1_58
     addq	%r12, %r14
-.LBB2_57:
+.LBB1_57:
     leaq	320(%rsp), %rdx
     movq	352(%rsp), %r9
     movzbl	361(%rsp), %eax
@@ -769,7 +693,7 @@ blake3_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rsi, rd
     movq	%r14, %rdi
     movq	%rbx, %rsi
     callq	*asmr_private_memcpy@GOTPCREL(%rip)
-.LBB2_58:
+.LBB1_58:
     leaq	-40(%rbp), %rsp
     popq	%rbx
     popq	%r12
@@ -779,26 +703,26 @@ blake3_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rsi, rd
     popq	%rbp
     .cfi_def_cfa %rsp, 8
     retq
-.LBB2_62:
+.LBB1_62:
     .cfi_def_cfa %rbp, 16
     xorl	%edi, %edi
     movq	%r15, %rsi
     movq	%r13, %rdx
     callq	_RNvNtNtCs8uuN1nrGffB_4core5slice5index16slice_index_fail
-.LBB2_31:
+.LBB1_31:
     movq	%r15, %rdi
     movq	%r13, %rsi
     movq	%r13, %rdx
     callq	_RNvNtNtCs8uuN1nrGffB_4core5slice5index16slice_index_fail
-.LBB2_2:
+.LBB1_2:
     callq	_RNvNvNtNvNtCs20BMoXMH99Z_6blake38platform13avx2_detected8has_avx28init_get10init_inner
     testb	%al, %al
-    je	.LBB2_3
-    jmp	.LBB2_7
-.LBB2_60:
+    je	.LBB1_3
+    jmp	.LBB1_7
+.LBB1_60:
     leaq	736(%rsp), %rdi
     callq	_RINvNtCs8uuN1nrGffB_4core9panicking13assert_failedyyEB4_
-.LBB2_4:
+.LBB1_4:
     movl	$1, %eax
     xorl	%ecx, %ecx
     #APP
@@ -830,14 +754,90 @@ blake3_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rsi, rd
     shrl	$19, %ebx
     andl	$1, %ebx
     movb	%bl, _RNvNtNvNtCs20BMoXMH99Z_6blake38platform14sse41_detected9has_sse417STORAGE.0(%rip)
-    jmp	.LBB2_6
-.LBB2_61:
+    jmp	.LBB1_6
+.LBB1_61:
     callq	_RNvNtCs8uuN1nrGffB_4core6result13unwrap_failed
-.LBB2_64:
+.LBB1_64:
     movq	%r15, %rdi
     callq	_RNvNtCs8uuN1nrGffB_4core9panicking18panic_bounds_check
+.Lfunc_end1:
+    .size	blake3_hash_xof, .Lfunc_end1-blake3_hash_xof
+    .cfi_endproc
+
+    .section	.text.blake3_keyed_hash,"ax",@progbits
+    .globl	blake3_keyed_hash
+    .p2align	4
+    .type	blake3_keyed_hash,@function
+blake3_keyed_hash: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11, xmm0-xmm15 | ret: void
+    .cfi_startproc
+    pushq	%rbp
+    .cfi_def_cfa_offset 16
+    .cfi_offset %rbp, -16
+    movq	%rsp, %rbp
+    .cfi_def_cfa_register %rbp
+    pushq	%rbx
+    andq	$-64, %rsp
+    subq	$256, %rsp
+    .cfi_offset %rbx, -24
+    movq	%rcx, %rbx
+    movq	%rsi, %rax
+    movq	%rdi, %rsi
+    movups	(%rdx), %xmm0
+    movaps	%xmm0, 32(%rsp)
+    movups	16(%rdx), %xmm0
+    movaps	%xmm0, 48(%rsp)
+    leaq	64(%rsp), %rdi
+    leaq	32(%rsp), %rcx
+    movq	%rax, %rdx
+    movl	$16, %r8d
+    callq	_RINvCs20BMoXMH99Z_6blake316hash_all_at_onceNtNtB2_4join10SerialJoinEB2_
+    movaps	128(%rsp), %xmm0
+    movaps	144(%rsp), %xmm1
+    movaps	%xmm1, 16(%rsp)
+    movaps	%xmm0, (%rsp)
+    movzbl	168(%rsp), %ecx
+    movzbl	169(%rsp), %eax
+    orb	$8, %al
+    movzbl	170(%rsp), %edx
+    leal	-2(%rdx), %esi
+    cmpl	$2, %esi
+    jae	.LBB2_1
+    movzbl	%cl, %edx
+    movzbl	%al, %r8d
+    movq	%rsp, %rdi
+    leaq	64(%rsp), %rsi
+    xorl	%ecx, %ecx
+    callq	_RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
+    jmp	.LBB2_5
+.LBB2_1:
+    testl	%edx, %edx
+    jne	.LBB2_3
+    movzbl	%cl, %edx
+    movzbl	%al, %r8d
+    movq	%rsp, %rdi
+    leaq	64(%rsp), %rsi
+    xorl	%ecx, %ecx
+    callq	_RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
+    jmp	.LBB2_5
+.LBB2_3:
+    movzbl	%cl, %edx
+    movzbl	%al, %r8d
+    movq	%rsp, %rdi
+    leaq	64(%rsp), %rsi
+    xorl	%ecx, %ecx
+    callq	_RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
+.LBB2_5:
+    movaps	(%rsp), %xmm0
+    movaps	16(%rsp), %xmm1
+    movups	%xmm0, (%rbx)
+    movups	%xmm1, 16(%rbx)
+    leaq	-8(%rbp), %rsp
+    popq	%rbx
+    popq	%rbp
+    .cfi_def_cfa %rsp, 8
+    retq
 .Lfunc_end2:
-    .size	blake3_xof, .Lfunc_end2-blake3_xof
+    .size	blake3_keyed_hash, .Lfunc_end2-blake3_keyed_hash
     .cfi_endproc
 
     .section	.text._RINvCs20BMoXMH99Z_6blake316hash_all_at_onceNtNtB2_4join10SerialJoinEB2_,"ax",@progbits
