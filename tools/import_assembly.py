@@ -79,7 +79,9 @@ def main() -> None:
     )
     rules = ["--tables", "--only-rule", "irp_quad"]
     header += pathlib.Path("tools/blake3-mix.inc.in").read_text() + "\n"
-    rules.extend(["--local", "--only-rule", "b3_mix_half", "--only-rule", "b3_add_xor_rol"])
+    rules.append("--local")
+    for name in ("b3_mix_half", "b3_add_xor_rol", "b3_vec_rol", "b3_vec_rol_left_first"):
+        rules.extend(["--only-rule", name])
     destination = pathlib.Path(destination)
     with tempfile.TemporaryDirectory(prefix=".import-", dir=destination.parent) as directory:
         candidate = pathlib.Path(directory) / destination.name

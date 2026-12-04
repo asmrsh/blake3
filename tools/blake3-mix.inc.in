@@ -15,3 +15,19 @@
     xorl \sum, \state
     roll $\count, \state
 .endm
+
+# Per-lane 32-bit rotate by complementary right and left shifts.
+.macro b3_vec_rol value, scratch, right, left
+    movdqa \value, \scratch
+    psrld $\right, \scratch
+    pslld $\left, \value
+    por \scratch, \value
+.endm
+
+# Same rotation with the left shift scheduled first.
+.macro b3_vec_rol_left_first value, scratch, right, left
+    movdqa \value, \scratch
+    pslld $\left, \value
+    psrld $\right, \scratch
+    por \scratch, \value
+.endm

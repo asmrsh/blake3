@@ -19,6 +19,22 @@
     roll $\count, \state
 .endm
 
+# Per-lane 32-bit rotate by complementary right and left shifts.
+.macro b3_vec_rol value, scratch, right, left
+    movdqa \value, \scratch
+    psrld $\right, \scratch
+    pslld $\left, \value
+    por \scratch, \value
+.endm
+
+# Same rotation with the left shift scheduled first.
+.macro b3_vec_rol_left_first value, scratch, right, left
+    movdqa \value, \scratch
+    pslld $\left, \value
+    psrld $\right, \scratch
+    por \scratch, \value
+.endm
+
     .att_syntax
     .file	"blake3_reference.e696fb1c2563b0f7-cgu.0"
     .section	.text.blake3_hash,"ax",@progbits
@@ -1588,32 +1604,20 @@ _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place:
     paddd	%xmm0, %xmm2
     paddd	%xmm9, %xmm2
     pxor	%xmm2, %xmm3
-    movdqa	%xmm3, %xmm4
-    psrld	$16, %xmm4
-    pslld	$16, %xmm3
-    por	%xmm4, %xmm3
+    b3_vec_rol %xmm3, %xmm4, 16, 16
     movdqa	.LCPI5_0(%rip), %xmm4
     paddd	%xmm3, %xmm4
     pxor	%xmm4, %xmm0
-    movdqa	%xmm0, %xmm6
-    psrld	$12, %xmm6
-    pslld	$20, %xmm0
-    por	%xmm6, %xmm0
+    b3_vec_rol %xmm0, %xmm6, 12, 20
     movaps	%xmm5, %xmm6
     shufps	$221, %xmm12, %xmm6
     paddd	%xmm6, %xmm2
     paddd	%xmm0, %xmm2
     pxor	%xmm2, %xmm3
-    movdqa	%xmm3, %xmm7
-    psrld	$8, %xmm7
-    pslld	$24, %xmm3
-    por	%xmm7, %xmm3
+    b3_vec_rol %xmm3, %xmm7, 8, 24
     paddd	%xmm3, %xmm4
     pxor	%xmm4, %xmm0
-    movdqa	%xmm0, %xmm7
-    psrld	$7, %xmm7
-    pslld	$25, %xmm0
-    por	%xmm7, %xmm0
+    b3_vec_rol %xmm0, %xmm7, 7, 25
     pshufd	$78, %xmm3, %xmm3
     pshufd	$57, %xmm4, %xmm4
     movaps	%xmm1, %xmm11
@@ -1622,32 +1626,20 @@ _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place:
     pshufd	$147, %xmm2, %xmm2
     paddd	%xmm0, %xmm2
     pxor	%xmm2, %xmm3
-    movdqa	%xmm3, %xmm7
-    psrld	$16, %xmm7
-    pslld	$16, %xmm3
-    por	%xmm7, %xmm3
+    b3_vec_rol %xmm3, %xmm7, 16, 16
     paddd	%xmm3, %xmm4
     pxor	%xmm4, %xmm0
-    movdqa	%xmm0, %xmm7
-    psrld	$12, %xmm7
-    pslld	$20, %xmm0
-    por	%xmm7, %xmm0
+    b3_vec_rol %xmm0, %xmm7, 12, 20
     movaps	%xmm1, %xmm13
     shufps	$125, %xmm10, %xmm13
     shufps	$210, %xmm13, %xmm13
     paddd	%xmm13, %xmm2
     paddd	%xmm0, %xmm2
     pxor	%xmm2, %xmm3
-    movdqa	%xmm3, %xmm7
-    psrld	$8, %xmm7
-    pslld	$24, %xmm3
-    por	%xmm7, %xmm3
+    b3_vec_rol %xmm3, %xmm7, 8, 24
     paddd	%xmm3, %xmm4
     pxor	%xmm4, %xmm0
-    movdqa	%xmm0, %xmm7
-    psrld	$7, %xmm7
-    pslld	$25, %xmm0
-    por	%xmm7, %xmm0
+    b3_vec_rol %xmm0, %xmm7, 7, 25
     pshufd	$78, %xmm3, %xmm15
     pshufd	$147, %xmm4, %xmm14
     movaps	%xmm9, %xmm3
@@ -1661,16 +1653,10 @@ _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place:
     paddd	%xmm2, %xmm3
     paddd	%xmm0, %xmm3
     pxor	%xmm3, %xmm15
-    movdqa	%xmm15, %xmm2
-    psrld	$16, %xmm2
-    pslld	$16, %xmm15
-    por	%xmm2, %xmm15
+    b3_vec_rol %xmm15, %xmm2, 16, 16
     paddd	%xmm15, %xmm14
     pxor	%xmm14, %xmm0
-    movdqa	%xmm0, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm0
-    por	%xmm2, %xmm0
+    b3_vec_rol %xmm0, %xmm2, 12, 20
     movaps	%xmm1, %xmm5
     shufps	$104, %xmm10, %xmm5
     punpcklqdq	%xmm4, %xmm2
@@ -1682,16 +1668,10 @@ _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place:
     paddd	%xmm3, %xmm9
     paddd	%xmm0, %xmm9
     pxor	%xmm9, %xmm15
-    movdqa	%xmm15, %xmm3
-    psrld	$8, %xmm3
-    pslld	$24, %xmm15
-    por	%xmm3, %xmm15
+    b3_vec_rol %xmm15, %xmm3, 8, 24
     paddd	%xmm15, %xmm14
     pxor	%xmm14, %xmm0
-    movdqa	%xmm0, %xmm3
-    psrld	$7, %xmm3
-    pslld	$25, %xmm0
-    por	%xmm3, %xmm0
+    b3_vec_rol %xmm0, %xmm3, 7, 25
     movlhps	%xmm6, %xmm13
     shufps	$228, %xmm13, %xmm10
     punpckhdq	%xmm6, %xmm2
@@ -1710,17 +1690,11 @@ _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place:
     paddd	%xmm15, %xmm10
     paddd	%xmm0, %xmm10
     pxor	%xmm10, %xmm7
-    movdqa	%xmm7, %xmm9
-    psrld	$16, %xmm9
-    pslld	$16, %xmm7
-    por	%xmm9, %xmm7
+    b3_vec_rol %xmm7, %xmm9, 16, 16
     pshufd	$57, %xmm14, %xmm9
     paddd	%xmm7, %xmm9
     pxor	%xmm9, %xmm0
-    movdqa	%xmm0, %xmm14
-    psrld	$12, %xmm14
-    pslld	$20, %xmm0
-    por	%xmm14, %xmm0
+    b3_vec_rol %xmm0, %xmm14, 12, 20
     movaps	%xmm1, %xmm14
     shufps	$19, %xmm12, %xmm14
     unpckhpd	%xmm11, %xmm13
@@ -1729,16 +1703,10 @@ _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place:
     paddd	%xmm10, %xmm11
     paddd	%xmm0, %xmm11
     pxor	%xmm11, %xmm7
-    movdqa	%xmm7, %xmm10
-    psrld	$8, %xmm10
-    pslld	$24, %xmm7
-    por	%xmm10, %xmm7
+    b3_vec_rol %xmm7, %xmm10, 8, 24
     paddd	%xmm7, %xmm9
     pxor	%xmm9, %xmm0
-    movdqa	%xmm0, %xmm10
-    psrld	$7, %xmm10
-    pslld	$25, %xmm0
-    por	%xmm10, %xmm0
+    b3_vec_rol %xmm0, %xmm10, 7, 25
     pshufd	$57, %xmm11, %xmm10
     shufps	$221, %xmm5, %xmm4
     shufps	$120, %xmm4, %xmm4
@@ -1746,17 +1714,11 @@ _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place:
     pshufd	$78, %xmm7, %xmm10
     paddd	%xmm0, %xmm4
     pxor	%xmm4, %xmm10
-    movdqa	%xmm10, %xmm7
-    psrld	$16, %xmm7
-    pslld	$16, %xmm10
-    por	%xmm7, %xmm10
+    b3_vec_rol %xmm10, %xmm7, 16, 16
     pshufd	$147, %xmm9, %xmm7
     paddd	%xmm10, %xmm7
     pxor	%xmm7, %xmm0
-    movdqa	%xmm0, %xmm9
-    psrld	$12, %xmm9
-    pslld	$20, %xmm0
-    por	%xmm9, %xmm0
+    b3_vec_rol %xmm0, %xmm9, 12, 20
     pshufd	$237, %xmm13, %xmm2
     movdqa	%xmm2, -56(%rsp)
     movdqa	-120(%rsp), %xmm11
@@ -1764,16 +1726,10 @@ _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place:
     paddd	%xmm4, %xmm11
     paddd	%xmm0, %xmm11
     pxor	%xmm11, %xmm10
-    movdqa	%xmm10, %xmm4
-    psrld	$8, %xmm4
-    pslld	$24, %xmm10
-    por	%xmm4, %xmm10
+    b3_vec_rol %xmm10, %xmm4, 8, 24
     paddd	%xmm10, %xmm7
     pxor	%xmm7, %xmm0
-    movdqa	%xmm0, %xmm4
-    psrld	$7, %xmm4
-    pslld	$25, %xmm0
-    por	%xmm4, %xmm0
+    b3_vec_rol %xmm0, %xmm4, 7, 25
     movaps	%xmm1, %xmm9
     movaps	%xmm1, %xmm4
     movaps	%xmm12, %xmm2
@@ -1795,31 +1751,19 @@ _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place:
     paddd	%xmm11, %xmm1
     paddd	%xmm0, %xmm1
     pxor	%xmm1, %xmm12
-    movdqa	%xmm12, %xmm14
-    psrld	$16, %xmm14
-    pslld	$16, %xmm12
-    por	%xmm14, %xmm12
+    b3_vec_rol %xmm12, %xmm14, 16, 16
     pshufd	$57, %xmm7, %xmm7
     paddd	%xmm12, %xmm7
     pxor	%xmm7, %xmm0
-    movdqa	%xmm0, %xmm14
-    psrld	$12, %xmm14
-    pslld	$20, %xmm0
-    por	%xmm14, %xmm0
+    b3_vec_rol %xmm0, %xmm14, 12, 20
     pshufd	$30, %xmm15, %xmm14
     paddd	%xmm1, %xmm14
     paddd	%xmm0, %xmm14
     pxor	%xmm14, %xmm12
-    movdqa	%xmm12, %xmm1
-    psrld	$8, %xmm1
-    pslld	$24, %xmm12
-    por	%xmm1, %xmm12
+    b3_vec_rol %xmm12, %xmm1, 8, 24
     paddd	%xmm12, %xmm7
     pxor	%xmm7, %xmm0
-    movdqa	%xmm0, %xmm1
-    psrld	$7, %xmm1
-    pslld	$25, %xmm0
-    por	%xmm1, %xmm0
+    b3_vec_rol %xmm0, %xmm1, 7, 25
     pshufd	$57, %xmm14, %xmm1
     movaps	%xmm5, %xmm14
     shufps	$221, %xmm13, %xmm14
@@ -1828,17 +1772,11 @@ _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place:
     pshufd	$78, %xmm12, %xmm1
     paddd	%xmm0, %xmm14
     pxor	%xmm14, %xmm1
-    movdqa	%xmm1, %xmm12
-    psrld	$16, %xmm12
-    pslld	$16, %xmm1
-    por	%xmm12, %xmm1
+    b3_vec_rol %xmm1, %xmm12, 16, 16
     pshufd	$147, %xmm7, %xmm7
     paddd	%xmm1, %xmm7
     pxor	%xmm7, %xmm0
-    movdqa	%xmm0, %xmm12
-    psrld	$12, %xmm12
-    pslld	$20, %xmm0
-    por	%xmm12, %xmm0
+    b3_vec_rol %xmm0, %xmm12, 12, 20
     movaps	%xmm8, %xmm12
     shufps	$237, %xmm8, %xmm12
     shufps	$215, %xmm3, %xmm3
@@ -1846,33 +1784,21 @@ _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place:
     paddd	%xmm14, %xmm3
     paddd	%xmm0, %xmm3
     pxor	%xmm3, %xmm1
-    movdqa	%xmm1, %xmm12
-    psrld	$8, %xmm12
-    pslld	$24, %xmm1
-    por	%xmm12, %xmm1
+    b3_vec_rol %xmm1, %xmm12, 8, 24
     paddd	%xmm1, %xmm7
     pxor	%xmm7, %xmm0
-    movdqa	%xmm0, %xmm12
-    psrld	$7, %xmm12
-    pslld	$25, %xmm0
-    por	%xmm12, %xmm0
+    b3_vec_rol %xmm0, %xmm12, 7, 25
     pshufd	$147, %xmm3, %xmm12
     pshufd	$78, %xmm1, %xmm3
     shufps	$120, %xmm10, %xmm10
     paddd	%xmm10, %xmm12
     paddd	%xmm0, %xmm12
     pxor	%xmm12, %xmm3
-    movdqa	%xmm3, %xmm1
-    psrld	$16, %xmm1
-    pslld	$16, %xmm3
-    por	%xmm1, %xmm3
+    b3_vec_rol %xmm3, %xmm1, 16, 16
     pshufd	$57, %xmm7, %xmm7
     paddd	%xmm3, %xmm7
     pxor	%xmm7, %xmm0
-    movdqa	%xmm0, %xmm1
-    psrld	$12, %xmm1
-    pslld	$20, %xmm0
-    por	%xmm1, %xmm0
+    b3_vec_rol %xmm0, %xmm1, 12, 20
     movaps	-40(%rsp), %xmm6
     movaps	%xmm6, %xmm1
     shufps	$226, %xmm1, %xmm1
@@ -1881,16 +1807,10 @@ _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place:
     paddd	%xmm12, %xmm1
     paddd	%xmm0, %xmm1
     pxor	%xmm1, %xmm3
-    movdqa	%xmm3, %xmm12
-    psrld	$8, %xmm12
-    pslld	$24, %xmm3
-    por	%xmm12, %xmm3
+    b3_vec_rol %xmm3, %xmm12, 8, 24
     paddd	%xmm3, %xmm7
     pxor	%xmm7, %xmm0
-    movdqa	%xmm0, %xmm12
-    psrld	$7, %xmm12
-    pslld	$25, %xmm0
-    por	%xmm12, %xmm0
+    b3_vec_rol %xmm0, %xmm12, 7, 25
     pshufd	$57, %xmm1, %xmm1
     movaps	%xmm13, %xmm12
     shufps	$221, %xmm8, %xmm12
@@ -1899,17 +1819,11 @@ _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place:
     pshufd	$78, %xmm3, %xmm14
     paddd	%xmm0, %xmm12
     pxor	%xmm12, %xmm14
-    movdqa	%xmm14, %xmm1
-    psrld	$16, %xmm1
-    pslld	$16, %xmm14
-    por	%xmm1, %xmm14
+    b3_vec_rol %xmm14, %xmm1, 16, 16
     pshufd	$147, %xmm7, %xmm3
     paddd	%xmm14, %xmm3
     pxor	%xmm3, %xmm0
-    movdqa	%xmm0, %xmm1
-    psrld	$12, %xmm1
-    pslld	$20, %xmm0
-    por	%xmm1, %xmm0
+    b3_vec_rol %xmm0, %xmm1, 12, 20
     shufps	$237, %xmm4, %xmm4
     shufps	$215, %xmm5, %xmm5
     movaps	%xmm5, %xmm7
@@ -1918,16 +1832,10 @@ _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place:
     paddd	%xmm12, %xmm7
     paddd	%xmm0, %xmm7
     pxor	%xmm7, %xmm14
-    movdqa	%xmm14, %xmm1
-    psrld	$8, %xmm1
-    pslld	$24, %xmm14
-    por	%xmm1, %xmm14
+    b3_vec_rol %xmm14, %xmm1, 8, 24
     paddd	%xmm14, %xmm3
     pxor	%xmm3, %xmm0
-    movdqa	%xmm0, %xmm1
-    psrld	$7, %xmm1
-    pslld	$25, %xmm0
-    por	%xmm1, %xmm0
+    b3_vec_rol %xmm0, %xmm1, 7, 25
     movaps	%xmm8, %xmm12
     shufps	$61, %xmm9, %xmm12
     shufps	$179, %xmm15, %xmm9
@@ -1940,66 +1848,42 @@ _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place:
     paddd	%xmm4, %xmm15
     paddd	%xmm0, %xmm15
     pxor	%xmm15, %xmm7
-    movdqa	%xmm7, %xmm1
-    psrld	$16, %xmm1
-    pslld	$16, %xmm7
-    por	%xmm1, %xmm7
+    b3_vec_rol %xmm7, %xmm1, 16, 16
     pshufd	$57, %xmm3, %xmm14
     paddd	%xmm7, %xmm14
     pxor	%xmm14, %xmm0
-    movdqa	%xmm0, %xmm1
-    psrld	$12, %xmm1
-    pslld	$20, %xmm0
-    por	%xmm1, %xmm0
+    b3_vec_rol %xmm0, %xmm1, 12, 20
     shufps	$235, %xmm6, %xmm6
     unpcklps	%xmm6, %xmm10
     pshufd	$30, %xmm10, %xmm3
     paddd	%xmm3, %xmm15
     paddd	%xmm0, %xmm15
     pxor	%xmm15, %xmm7
-    movdqa	%xmm7, %xmm1
-    psrld	$8, %xmm1
-    pslld	$24, %xmm7
-    por	%xmm1, %xmm7
+    b3_vec_rol %xmm7, %xmm1, 8, 24
     paddd	%xmm7, %xmm14
     pxor	%xmm14, %xmm0
-    movdqa	%xmm0, %xmm1
-    psrld	$7, %xmm1
-    pslld	$25, %xmm0
-    por	%xmm1, %xmm0
+    b3_vec_rol %xmm0, %xmm1, 7, 25
     pshufd	$57, %xmm15, %xmm1
     shufps	$120, %xmm12, %xmm12
     paddd	%xmm1, %xmm12
     pshufd	$78, %xmm7, %xmm1
     paddd	%xmm0, %xmm12
     pxor	%xmm12, %xmm1
-    movdqa	%xmm1, %xmm5
-    psrld	$16, %xmm5
-    pslld	$16, %xmm1
-    por	%xmm5, %xmm1
+    b3_vec_rol %xmm1, %xmm5, 16, 16
     pshufd	$147, %xmm14, %xmm7
     paddd	%xmm1, %xmm7
     pxor	%xmm7, %xmm0
-    movdqa	%xmm0, %xmm5
-    psrld	$12, %xmm5
-    pslld	$20, %xmm0
-    por	%xmm5, %xmm0
+    b3_vec_rol %xmm0, %xmm5, 12, 20
     pshufd	$215, %xmm13, %xmm5
     movdqa	%xmm5, %xmm13
     punpckldq	-88(%rsp), %xmm13
     paddd	%xmm12, %xmm13
     paddd	%xmm0, %xmm13
     pxor	%xmm13, %xmm1
-    movdqa	%xmm1, %xmm6
-    psrld	$8, %xmm6
-    pslld	$24, %xmm1
-    por	%xmm6, %xmm1
+    b3_vec_rol %xmm1, %xmm6, 8, 24
     paddd	%xmm1, %xmm7
     pxor	%xmm7, %xmm0
-    movdqa	%xmm0, %xmm6
-    psrld	$7, %xmm6
-    pslld	$25, %xmm0
-    por	%xmm6, %xmm0
+    b3_vec_rol %xmm0, %xmm6, 7, 25
     movaps	%xmm11, %xmm14
     pshufd	$147, %xmm13, %xmm12
     pshufd	$78, %xmm1, %xmm6
@@ -2010,32 +1894,20 @@ _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place:
     paddd	%xmm3, %xmm12
     paddd	%xmm0, %xmm12
     pxor	%xmm12, %xmm6
-    movdqa	%xmm6, %xmm1
-    psrld	$16, %xmm1
-    pslld	$16, %xmm6
-    por	%xmm1, %xmm6
+    b3_vec_rol %xmm6, %xmm1, 16, 16
     paddd	%xmm6, %xmm7
     pxor	%xmm7, %xmm0
-    movdqa	%xmm0, %xmm1
-    psrld	$12, %xmm1
-    pslld	$20, %xmm0
-    por	%xmm1, %xmm0
+    b3_vec_rol %xmm0, %xmm1, 12, 20
     punpckhdq	-120(%rsp), %xmm2
     punpckldq	%xmm2, %xmm4
     pshufd	$30, %xmm4, %xmm2
     paddd	%xmm2, %xmm12
     paddd	%xmm0, %xmm12
     pxor	%xmm12, %xmm6
-    movdqa	%xmm6, %xmm1
-    psrld	$8, %xmm1
-    pslld	$24, %xmm6
-    por	%xmm1, %xmm6
+    b3_vec_rol %xmm6, %xmm1, 8, 24
     paddd	%xmm6, %xmm7
     pxor	%xmm7, %xmm0
-    movdqa	%xmm0, %xmm1
-    psrld	$7, %xmm1
-    pslld	$25, %xmm0
-    por	%xmm1, %xmm0
+    b3_vec_rol %xmm0, %xmm1, 7, 25
     pshufd	$78, %xmm6, %xmm6
     pshufd	$147, %xmm7, %xmm7
     pshufd	$57, %xmm12, %xmm1
@@ -2043,32 +1915,20 @@ _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place:
     paddd	%xmm1, %xmm9
     paddd	%xmm0, %xmm9
     pxor	%xmm9, %xmm6
-    movdqa	%xmm6, %xmm1
-    psrld	$16, %xmm1
-    pslld	$16, %xmm6
-    por	%xmm1, %xmm6
+    b3_vec_rol %xmm6, %xmm1, 16, 16
     paddd	%xmm6, %xmm7
     pxor	%xmm7, %xmm0
-    movdqa	%xmm0, %xmm1
-    psrld	$12, %xmm1
-    pslld	$20, %xmm0
-    por	%xmm1, %xmm0
+    b3_vec_rol %xmm0, %xmm1, 12, 20
     pshufd	$155, %xmm11, %xmm1
     shufps	$231, %xmm8, %xmm8
     unpcklps	%xmm1, %xmm8
     paddd	%xmm9, %xmm8
     paddd	%xmm0, %xmm8
     pxor	%xmm8, %xmm6
-    movdqa	%xmm6, %xmm1
-    psrld	$8, %xmm1
-    pslld	$24, %xmm6
-    por	%xmm1, %xmm6
+    b3_vec_rol %xmm6, %xmm1, 8, 24
     paddd	%xmm6, %xmm7
     pxor	%xmm7, %xmm0
-    movdqa	%xmm0, %xmm1
-    psrld	$7, %xmm1
-    pslld	$25, %xmm0
-    por	%xmm1, %xmm0
+    b3_vec_rol %xmm0, %xmm1, 7, 25
     punpcklqdq	%xmm5, %xmm2
     shufps	$255, %xmm4, %xmm10
     shufps	$136, %xmm10, %xmm2
@@ -2078,16 +1938,10 @@ _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place:
     paddd	%xmm5, %xmm2
     paddd	%xmm0, %xmm2
     pxor	%xmm2, %xmm4
-    movdqa	%xmm4, %xmm5
-    psrld	$16, %xmm5
-    pslld	$16, %xmm4
-    por	%xmm5, %xmm4
+    b3_vec_rol %xmm4, %xmm5, 16, 16
     paddd	%xmm4, %xmm1
     pxor	%xmm1, %xmm0
-    movdqa	%xmm0, %xmm5
-    psrld	$12, %xmm5
-    pslld	$20, %xmm0
-    por	%xmm5, %xmm0
+    b3_vec_rol %xmm0, %xmm5, 12, 20
     movdqa	-56(%rsp), %xmm5
     punpckldq	-24(%rsp), %xmm5
     punpckldq	%xmm5, %xmm3
@@ -2095,16 +1949,10 @@ _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place:
     paddd	%xmm2, %xmm3
     paddd	%xmm0, %xmm3
     pxor	%xmm3, %xmm4
-    movdqa	%xmm4, %xmm2
-    psrld	$8, %xmm2
-    pslld	$24, %xmm4
-    por	%xmm2, %xmm4
+    b3_vec_rol %xmm4, %xmm2, 8, 24
     paddd	%xmm4, %xmm1
     pxor	%xmm1, %xmm0
-    movdqa	%xmm0, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm0
-    por	%xmm2, %xmm0
+    b3_vec_rol %xmm0, %xmm2, 7, 25
     pshufd	$78, %xmm4, %xmm2
     pxor	%xmm0, %xmm2
     pshufd	$57, %xmm3, %xmm0
@@ -2204,10 +2052,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place:
     movdqa	.LCPI6_1(%rip), %xmm3
     paddd	%xmm1, %xmm3
     pxor	%xmm3, %xmm0
-    movdqa	%xmm0, %xmm4
-    psrld	$12, %xmm4
-    pslld	$20, %xmm0
-    por	%xmm4, %xmm0
+    b3_vec_rol %xmm0, %xmm4, 12, 20
     movaps	%xmm6, %xmm4
     shufps	$221, %xmm5, %xmm4
     paddd	%xmm4, %xmm2
@@ -2220,10 +2065,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place:
     pxor	%xmm4, %xmm1
     paddd	%xmm1, %xmm3
     pxor	%xmm3, %xmm0
-    movdqa	%xmm0, %xmm4
-    psrld	$7, %xmm4
-    pslld	$25, %xmm0
-    por	%xmm4, %xmm0
+    b3_vec_rol %xmm0, %xmm4, 7, 25
     pshufd	$57, %xmm3, %xmm11
     movaps	%xmm8, %xmm14
     shufps	$136, %xmm15, %xmm14
@@ -2237,10 +2079,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place:
     pxor	%xmm2, %xmm1
     paddd	%xmm1, %xmm11
     pxor	%xmm11, %xmm0
-    movdqa	%xmm0, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm0
-    por	%xmm2, %xmm0
+    b3_vec_rol %xmm0, %xmm2, 12, 20
     movaps	%xmm8, %xmm10
     movaps	%xmm8, %xmm7
     movaps	%xmm15, %xmm6
@@ -2257,10 +2096,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place:
     pxor	%xmm2, %xmm1
     paddd	%xmm1, %xmm11
     pxor	%xmm11, %xmm0
-    movdqa	%xmm0, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm0
-    por	%xmm2, %xmm0
+    b3_vec_rol %xmm0, %xmm2, 7, 25
     movaps	%xmm12, %xmm2
     shufps	$214, %xmm5, %xmm2
     movaps	%xmm5, -40(%rsp)
@@ -2274,10 +2110,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place:
     pshufd	$147, %xmm11, %xmm15
     paddd	%xmm1, %xmm15
     pxor	%xmm15, %xmm0
-    movdqa	%xmm0, %xmm8
-    psrld	$12, %xmm8
-    pslld	$20, %xmm0
-    por	%xmm8, %xmm0
+    b3_vec_rol %xmm0, %xmm8, 12, 20
     movaps	%xmm7, %xmm11
     shufps	$104, %xmm6, %xmm11
     movaps	%xmm12, %xmm13
@@ -2292,10 +2125,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place:
     pxor	%xmm4, %xmm1
     paddd	%xmm1, %xmm15
     pxor	%xmm15, %xmm0
-    movdqa	%xmm0, %xmm4
-    psrld	$7, %xmm4
-    pslld	$25, %xmm0
-    por	%xmm4, %xmm0
+    b3_vec_rol %xmm0, %xmm4, 7, 25
     movlhps	%xmm5, %xmm3
     pshufd	$104, %xmm3, %xmm5
     movdqa	%xmm5, %xmm4
@@ -2311,10 +2141,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place:
     pshufd	$57, %xmm15, %xmm15
     paddd	%xmm1, %xmm15
     pxor	%xmm15, %xmm0
-    movdqa	%xmm0, %xmm8
-    psrld	$12, %xmm8
-    pslld	$20, %xmm0
-    por	%xmm8, %xmm0
+    b3_vec_rol %xmm0, %xmm8, 12, 20
     movaps	%xmm7, %xmm8
     blendps	$3, -56(%rsp), %xmm8
     shufps	$124, %xmm8, %xmm14
@@ -2328,10 +2155,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place:
     pxor	%xmm4, %xmm1
     paddd	%xmm1, %xmm15
     pxor	%xmm15, %xmm0
-    movdqa	%xmm0, %xmm4
-    psrld	$7, %xmm4
-    pslld	$25, %xmm0
-    por	%xmm4, %xmm0
+    b3_vec_rol %xmm0, %xmm4, 7, 25
     movhlps	%xmm2, %xmm2
     movaps	%xmm7, %xmm4
     movaps	-72(%rsp), %xmm3
@@ -2346,10 +2170,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place:
     pshufd	$147, %xmm15, %xmm2
     paddd	%xmm1, %xmm2
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm8
-    psrld	$12, %xmm8
-    pslld	$20, %xmm0
-    por	%xmm8, %xmm0
+    b3_vec_rol %xmm0, %xmm8, 12, 20
     shufps	$134, %xmm3, %xmm12
     movaps	%xmm12, %xmm15
     shufps	$216, %xmm12, %xmm15
@@ -2362,10 +2183,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place:
     pxor	%xmm4, %xmm1
     paddd	%xmm1, %xmm2
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm4
-    psrld	$7, %xmm4
-    pslld	$25, %xmm0
-    por	%xmm4, %xmm0
+    b3_vec_rol %xmm0, %xmm4, 7, 25
     punpcklqdq	%xmm13, %xmm14
     pshufd	$104, %xmm14, %xmm6
     movdqa	%xmm6, %xmm8
@@ -2381,10 +2199,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place:
     pshufd	$57, %xmm2, %xmm2
     paddd	%xmm1, %xmm2
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm3
-    psrld	$12, %xmm3
-    pslld	$20, %xmm0
-    por	%xmm3, %xmm0
+    b3_vec_rol %xmm0, %xmm3, 12, 20
     movdqa	%xmm13, %xmm3
     movdqa	-40(%rsp), %xmm4
     punpckhdq	%xmm4, %xmm3
@@ -2399,10 +2214,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place:
     pxor	%xmm8, %xmm1
     paddd	%xmm1, %xmm2
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm5
-    psrld	$7, %xmm5
-    pslld	$25, %xmm0
-    por	%xmm5, %xmm0
+    b3_vec_rol %xmm0, %xmm5, 7, 25
     movaps	%xmm9, %xmm8
     movaps	-72(%rsp), %xmm5
     shufps	$106, %xmm5, %xmm8
@@ -2418,10 +2230,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place:
     pshufd	$147, %xmm2, %xmm2
     paddd	%xmm1, %xmm2
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm3
-    psrld	$12, %xmm3
-    pslld	$20, %xmm0
-    por	%xmm3, %xmm0
+    b3_vec_rol %xmm0, %xmm3, 12, 20
     shufps	$210, %xmm4, %xmm10
     movaps	%xmm10, %xmm3
     shufps	$39, %xmm10, %xmm3
@@ -2434,10 +2243,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place:
     pxor	%xmm8, %xmm1
     paddd	%xmm1, %xmm2
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm8
-    psrld	$7, %xmm8
-    pslld	$25, %xmm0
-    por	%xmm8, %xmm0
+    b3_vec_rol %xmm0, %xmm8, 7, 25
     punpcklqdq	%xmm15, %xmm14
     pshufd	$104, %xmm14, %xmm14
     movdqa	%xmm14, %xmm8
@@ -2451,10 +2257,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place:
     pshufd	$57, %xmm2, %xmm2
     paddd	%xmm1, %xmm2
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm5
-    psrld	$12, %xmm5
-    pslld	$20, %xmm0
-    por	%xmm5, %xmm0
+    b3_vec_rol %xmm0, %xmm5, 12, 20
     punpckhdq	%xmm13, %xmm15
     punpckldq	%xmm15, %xmm6
     pshufd	$30, %xmm6, %xmm13
@@ -2467,10 +2270,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place:
     pxor	%xmm8, %xmm1
     paddd	%xmm1, %xmm2
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm5
-    psrld	$7, %xmm5
-    pslld	$25, %xmm0
-    por	%xmm5, %xmm0
+    b3_vec_rol %xmm0, %xmm5, 7, 25
     blendps	$3, %xmm10, %xmm12
     shufps	$198, %xmm12, %xmm12
     paddd	%xmm4, %xmm12
@@ -2483,10 +2283,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place:
     pshufd	$147, %xmm2, %xmm4
     paddd	%xmm1, %xmm4
     pxor	%xmm4, %xmm0
-    movdqa	%xmm0, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm0
-    por	%xmm2, %xmm0
+    b3_vec_rol %xmm0, %xmm2, 12, 20
     shufps	$231, %xmm11, %xmm11
     movaps	%xmm9, %xmm2
     shufps	$227, %xmm9, %xmm2
@@ -2499,10 +2296,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place:
     pxor	%xmm12, %xmm1
     paddd	%xmm1, %xmm4
     pxor	%xmm4, %xmm0
-    movdqa	%xmm0, %xmm5
-    psrld	$7, %xmm5
-    pslld	$25, %xmm0
-    por	%xmm5, %xmm0
+    b3_vec_rol %xmm0, %xmm5, 7, 25
     punpcklqdq	%xmm3, %xmm13
     pshufd	$104, %xmm13, %xmm12
     movdqa	%xmm12, %xmm3
@@ -2518,10 +2312,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place:
     pshufd	$57, %xmm4, %xmm2
     paddd	%xmm1, %xmm2
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm4
-    psrld	$12, %xmm4
-    pslld	$20, %xmm0
-    por	%xmm4, %xmm0
+    b3_vec_rol %xmm0, %xmm4, 12, 20
     movaps	-24(%rsp), %xmm6
     movaps	%xmm6, %xmm4
     shufps	$75, %xmm4, %xmm4
@@ -2535,10 +2326,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place:
     pxor	%xmm3, %xmm1
     paddd	%xmm1, %xmm2
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm3
-    psrld	$7, %xmm3
-    pslld	$25, %xmm0
-    por	%xmm3, %xmm0
+    b3_vec_rol %xmm0, %xmm3, 7, 25
     movaps	%xmm9, %xmm5
     shufps	$15, %xmm9, %xmm5
     movaps	%xmm9, %xmm3
@@ -2555,10 +2343,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place:
     pshufd	$147, %xmm2, %xmm2
     paddd	%xmm1, %xmm2
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm4
-    psrld	$12, %xmm4
-    pslld	$20, %xmm0
-    por	%xmm4, %xmm0
+    b3_vec_rol %xmm0, %xmm4, 12, 20
     movaps	%xmm13, %xmm8
     shufps	$226, %xmm8, %xmm8
     movaps	%xmm6, %xmm5
@@ -2574,10 +2359,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place:
     pxor	%xmm3, %xmm1
     paddd	%xmm1, %xmm2
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm3
-    psrld	$7, %xmm3
-    pslld	$25, %xmm0
-    por	%xmm3, %xmm0
+    b3_vec_rol %xmm0, %xmm3, 7, 25
     punpcklqdq	%xmm11, %xmm14
     pshufd	$104, %xmm14, %xmm11
     movdqa	%xmm11, %xmm15
@@ -2591,10 +2373,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place:
     pshufd	$57, %xmm2, %xmm14
     paddd	%xmm1, %xmm14
     pxor	%xmm14, %xmm0
-    movdqa	%xmm0, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm0
-    por	%xmm2, %xmm0
+    b3_vec_rol %xmm0, %xmm2, 12, 20
     movaps	-40(%rsp), %xmm2
     insertps	$140, %xmm9, %xmm2
     insertps	$144, %xmm9, %xmm13
@@ -2609,10 +2388,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place:
     pxor	%xmm15, %xmm1
     paddd	%xmm1, %xmm14
     pxor	%xmm14, %xmm0
-    movdqa	%xmm0, %xmm3
-    psrld	$7, %xmm3
-    pslld	$25, %xmm0
-    por	%xmm3, %xmm0
+    b3_vec_rol %xmm0, %xmm3, 7, 25
     movaps	%xmm5, %xmm3
     movaps	-56(%rsp), %xmm4
     insertps	$156, %xmm4, %xmm3
@@ -2632,10 +2408,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place:
     pxor	%xmm6, %xmm1
     paddd	%xmm1, %xmm2
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm3
-    psrld	$12, %xmm3
-    pslld	$20, %xmm0
-    por	%xmm3, %xmm0
+    b3_vec_rol %xmm0, %xmm3, 12, 20
     paddd	%xmm0, %xmm10
     pshufd	$147, %xmm10, %xmm3
     pshufb	%xmm7, %xmm10
@@ -2643,10 +2416,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place:
     pxor	%xmm10, %xmm1
     paddd	%xmm1, %xmm2
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm4
-    psrld	$7, %xmm4
-    pslld	$25, %xmm0
-    por	%xmm4, %xmm0
+    b3_vec_rol %xmm0, %xmm4, 7, 25
     punpcklqdq	%xmm8, %xmm12
     pshufd	$104, %xmm12, %xmm4
     pblendw	$48, %xmm5, %xmm4
@@ -2661,10 +2431,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place:
     pxor	%xmm4, %xmm1
     paddd	%xmm1, %xmm2
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm3
-    psrld	$12, %xmm3
-    pslld	$20, %xmm0
-    por	%xmm3, %xmm0
+    b3_vec_rol %xmm0, %xmm3, 12, 20
     paddd	%xmm0, %xmm11
     pshufd	$57, %xmm11, %xmm3
     pshufb	%xmm7, %xmm11
@@ -2672,10 +2439,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place:
     pxor	%xmm11, %xmm1
     paddd	%xmm1, %xmm2
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm4
-    psrld	$7, %xmm4
-    pslld	$25, %xmm0
-    por	%xmm4, %xmm0
+    b3_vec_rol %xmm0, %xmm4, 7, 25
     pshufd	$78, %xmm1, %xmm1
     pxor	%xmm0, %xmm1
     pshufd	$147, %xmm2, %xmm0
@@ -4259,10 +4023,7 @@ _RNvNtCs20BMoXMH99Z_6blake34sse25hash4:
     paddd	%xmm2, %xmm14
     movdqa	%xmm14, %xmm8
     pxor	224(%rsp), %xmm8
-    movdqa	%xmm8, %xmm5
-    psrld	$16, %xmm5
-    pslld	$16, %xmm8
-    por	%xmm5, %xmm8
+    b3_vec_rol %xmm8, %xmm5, 16, 16
     movdqa	-48(%rsp), %xmm2
     punpcklqdq	192(%rsp), %xmm2
     movdqa	%xmm2, 144(%rsp)
@@ -4270,10 +4031,7 @@ _RNvNtCs20BMoXMH99Z_6blake34sse25hash4:
     paddd	%xmm2, %xmm11
     movdqa	%xmm11, %xmm7
     pxor	208(%rsp), %xmm7
-    movdqa	%xmm7, %xmm5
-    psrld	$16, %xmm5
-    pslld	$16, %xmm7
-    por	%xmm5, %xmm7
+    b3_vec_rol %xmm7, %xmm5, 16, 16
     paddd	%xmm1, %xmm12
     paddd	%xmm6, %xmm12
     movdqa	%xmm12, %xmm5
@@ -4300,25 +4058,16 @@ _RNvNtCs20BMoXMH99Z_6blake34sse25hash4:
     paddd	.LCPI12_3(%rip), %xmm2
     movdqa	%xmm2, 160(%rsp)
     pxor	%xmm2, %xmm1
-    movdqa	%xmm1, %xmm5
-    psrld	$12, %xmm5
-    pslld	$20, %xmm1
-    por	%xmm5, %xmm1
+    b3_vec_rol %xmm1, %xmm5, 12, 20
     movdqa	%xmm9, %xmm2
     paddd	.LCPI12_4(%rip), %xmm2
     movdqa	%xmm2, (%rsp)
     pxor	%xmm2, %xmm3
-    movdqa	%xmm3, %xmm5
-    pslld	$20, %xmm3
-    psrld	$12, %xmm5
-    por	%xmm5, %xmm3
+    b3_vec_rol_left_first %xmm3, %xmm5, 12, 20
     movdqa	%xmm8, %xmm10
     paddd	.LCPI12_1(%rip), %xmm10
     pxor	%xmm10, %xmm4
-    movdqa	%xmm4, %xmm5
-    psrld	$12, %xmm5
-    pslld	$20, %xmm4
-    por	%xmm5, %xmm4
+    b3_vec_rol %xmm4, %xmm5, 12, 20
     movdqa	-48(%rsp), %xmm5
     punpckhqdq	192(%rsp), %xmm5
     movdqa	%xmm5, -48(%rsp)
@@ -4326,1396 +4075,781 @@ _RNvNtCs20BMoXMH99Z_6blake34sse25hash4:
     paddd	.LCPI12_0(%rip), %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm0
-    por	%xmm2, %xmm0
+    b3_vec_rol %xmm0, %xmm2, 12, 20
     movdqa	-32(%rsp), %xmm6
     punpckhqdq	176(%rsp), %xmm6
     movdqa	%xmm6, -32(%rsp)
     paddd	%xmm5, %xmm11
     paddd	%xmm0, %xmm11
     pxor	%xmm11, %xmm7
-    movdqa	%xmm7, %xmm2
-    psrld	$8, %xmm2
-    pslld	$24, %xmm7
-    por	%xmm2, %xmm7
+    b3_vec_rol %xmm7, %xmm2, 8, 24
     paddd	%xmm6, %xmm14
     paddd	%xmm4, %xmm14
     pxor	%xmm14, %xmm8
-    movdqa	%xmm8, %xmm2
-    psrld	$8, %xmm2
-    pslld	$24, %xmm8
-    por	%xmm2, %xmm8
+    b3_vec_rol %xmm8, %xmm2, 8, 24
     movdqa	%xmm8, %xmm6
     paddd	80(%rsp), %xmm12
     paddd	%xmm1, %xmm12
     pxor	%xmm12, %xmm15
-    movdqa	%xmm15, %xmm2
-    psrld	$8, %xmm2
-    pslld	$24, %xmm15
-    por	%xmm2, %xmm15
+    b3_vec_rol %xmm15, %xmm2, 8, 24
     paddd	-112(%rsp), %xmm13
     paddd	%xmm3, %xmm13
     pxor	%xmm13, %xmm9
-    movdqa	%xmm9, %xmm2
-    pslld	$24, %xmm9
-    psrld	$8, %xmm2
-    por	%xmm2, %xmm9
+    b3_vec_rol_left_first %xmm9, %xmm2, 8, 24
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm7, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm0
-    por	%xmm2, %xmm0
+    b3_vec_rol %xmm0, %xmm2, 7, 25
     movdqa	%xmm10, %xmm5
     paddd	%xmm8, %xmm5
     pxor	%xmm5, %xmm4
-    movdqa	%xmm4, %xmm2
-    pslld	$25, %xmm4
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm4
+    b3_vec_rol_left_first %xmm4, %xmm2, 7, 25
     movdqa	160(%rsp), %xmm8
     paddd	%xmm15, %xmm8
     pxor	%xmm8, %xmm1
-    movdqa	%xmm1, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm1
-    por	%xmm2, %xmm1
+    b3_vec_rol %xmm1, %xmm2, 7, 25
     movdqa	(%rsp), %xmm10
     paddd	%xmm9, %xmm10
     pxor	%xmm10, %xmm3
-    movdqa	%xmm3, %xmm2
-    pslld	$25, %xmm3
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm3
+    b3_vec_rol_left_first %xmm3, %xmm2, 7, 25
     paddd	96(%rsp), %xmm11
     paddd	%xmm4, %xmm11
     pxor	%xmm11, %xmm9
-    movdqa	%xmm9, %xmm2
-    psrld	$16, %xmm2
-    pslld	$16, %xmm9
-    por	%xmm2, %xmm9
+    b3_vec_rol %xmm9, %xmm2, 16, 16
     paddd	48(%rsp), %xmm14
     paddd	%xmm1, %xmm14
     pxor	%xmm14, %xmm7
-    movdqa	%xmm7, %xmm2
-    psrld	$16, %xmm2
-    pslld	$16, %xmm7
-    por	%xmm2, %xmm7
+    b3_vec_rol %xmm7, %xmm2, 16, 16
     paddd	-80(%rsp), %xmm12
     paddd	%xmm3, %xmm12
     pxor	%xmm12, %xmm6
-    movdqa	%xmm6, %xmm2
-    psrld	$16, %xmm2
-    pslld	$16, %xmm6
-    por	%xmm2, %xmm6
+    b3_vec_rol %xmm6, %xmm2, 16, 16
     paddd	32(%rsp), %xmm13
     paddd	%xmm0, %xmm13
     pxor	%xmm13, %xmm15
-    movdqa	%xmm15, %xmm2
-    pslld	$16, %xmm15
-    psrld	$16, %xmm2
-    por	%xmm2, %xmm15
+    b3_vec_rol_left_first %xmm15, %xmm2, 16, 16
     paddd	%xmm9, %xmm8
     pxor	%xmm8, %xmm4
-    movdqa	%xmm4, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm4
-    por	%xmm2, %xmm4
+    b3_vec_rol %xmm4, %xmm2, 12, 20
     paddd	%xmm7, %xmm10
     pxor	%xmm10, %xmm1
-    movdqa	%xmm1, %xmm2
-    pslld	$20, %xmm1
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm1
+    b3_vec_rol_left_first %xmm1, %xmm2, 12, 20
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm6, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm3
-    movdqa	%xmm3, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm3
-    por	%xmm2, %xmm3
+    b3_vec_rol %xmm3, %xmm2, 12, 20
     paddd	%xmm15, %xmm5
     pxor	%xmm5, %xmm0
-    movdqa	%xmm0, %xmm2
-    pslld	$20, %xmm0
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm0
+    b3_vec_rol_left_first %xmm0, %xmm2, 12, 20
     paddd	16(%rsp), %xmm11
     paddd	%xmm4, %xmm11
     pxor	%xmm11, %xmm9
-    movdqa	%xmm9, %xmm2
-    psrld	$8, %xmm2
-    pslld	$24, %xmm9
-    por	%xmm2, %xmm9
+    b3_vec_rol %xmm9, %xmm2, 8, 24
     paddd	-96(%rsp), %xmm14
     paddd	%xmm1, %xmm14
     pxor	%xmm14, %xmm7
-    movdqa	%xmm7, %xmm2
-    psrld	$8, %xmm2
-    pslld	$24, %xmm7
-    por	%xmm2, %xmm7
+    b3_vec_rol %xmm7, %xmm2, 8, 24
     paddd	-64(%rsp), %xmm12
     paddd	%xmm3, %xmm12
     pxor	%xmm12, %xmm6
-    movdqa	%xmm6, %xmm2
-    psrld	$8, %xmm2
-    pslld	$24, %xmm6
-    por	%xmm2, %xmm6
+    b3_vec_rol %xmm6, %xmm2, 8, 24
     paddd	112(%rsp), %xmm13
     paddd	%xmm0, %xmm13
     pxor	%xmm13, %xmm15
-    movdqa	%xmm15, %xmm2
-    pslld	$24, %xmm15
-    psrld	$8, %xmm2
-    por	%xmm2, %xmm15
+    b3_vec_rol_left_first %xmm15, %xmm2, 8, 24
     paddd	%xmm9, %xmm8
     pxor	%xmm8, %xmm4
-    movdqa	%xmm4, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm4
-    por	%xmm2, %xmm4
+    b3_vec_rol %xmm4, %xmm2, 7, 25
     paddd	%xmm7, %xmm10
     pxor	%xmm10, %xmm1
-    movdqa	%xmm1, %xmm2
-    pslld	$25, %xmm1
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm1
+    b3_vec_rol_left_first %xmm1, %xmm2, 7, 25
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm6, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm3
-    movdqa	%xmm3, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm3
-    por	%xmm2, %xmm3
+    b3_vec_rol %xmm3, %xmm2, 7, 25
     paddd	%xmm15, %xmm5
     pxor	%xmm5, %xmm0
-    movdqa	%xmm0, %xmm2
-    pslld	$25, %xmm0
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm0
+    b3_vec_rol_left_first %xmm0, %xmm2, 7, 25
     paddd	128(%rsp), %xmm11
     paddd	%xmm0, %xmm11
     pxor	%xmm11, %xmm7
-    movdqa	%xmm7, %xmm2
-    psrld	$16, %xmm2
-    pslld	$16, %xmm7
-    por	%xmm2, %xmm7
+    b3_vec_rol %xmm7, %xmm2, 16, 16
     paddd	-32(%rsp), %xmm14
     paddd	%xmm4, %xmm14
     pxor	%xmm14, %xmm6
-    movdqa	%xmm6, %xmm2
-    psrld	$16, %xmm2
-    pslld	$16, %xmm6
-    por	%xmm2, %xmm6
+    b3_vec_rol %xmm6, %xmm2, 16, 16
     paddd	-112(%rsp), %xmm12
     paddd	%xmm1, %xmm12
     pxor	%xmm12, %xmm15
-    movdqa	%xmm15, %xmm2
-    psrld	$16, %xmm2
-    pslld	$16, %xmm15
-    por	%xmm2, %xmm15
+    b3_vec_rol %xmm15, %xmm2, 16, 16
     paddd	-16(%rsp), %xmm13
     paddd	%xmm3, %xmm13
     pxor	%xmm13, %xmm9
-    movdqa	%xmm9, %xmm2
-    pslld	$16, %xmm9
-    psrld	$16, %xmm2
-    por	%xmm2, %xmm9
+    b3_vec_rol_left_first %xmm9, %xmm2, 16, 16
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm7, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm0
-    por	%xmm2, %xmm0
+    b3_vec_rol %xmm0, %xmm2, 12, 20
     paddd	%xmm6, %xmm5
     pxor	%xmm5, %xmm4
-    movdqa	%xmm4, %xmm2
-    pslld	$20, %xmm4
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm4
+    b3_vec_rol_left_first %xmm4, %xmm2, 12, 20
     paddd	%xmm15, %xmm8
     pxor	%xmm8, %xmm1
-    movdqa	%xmm1, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm1
-    por	%xmm2, %xmm1
+    b3_vec_rol %xmm1, %xmm2, 12, 20
     paddd	%xmm9, %xmm10
     pxor	%xmm10, %xmm3
-    movdqa	%xmm3, %xmm2
-    pslld	$20, %xmm3
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm3
+    b3_vec_rol_left_first %xmm3, %xmm2, 12, 20
     paddd	64(%rsp), %xmm11
     paddd	%xmm0, %xmm11
     pxor	%xmm11, %xmm7
-    movdqa	%xmm7, %xmm2
-    psrld	$8, %xmm2
-    pslld	$24, %xmm7
-    por	%xmm2, %xmm7
+    b3_vec_rol %xmm7, %xmm2, 8, 24
     paddd	48(%rsp), %xmm14
     paddd	%xmm4, %xmm14
     pxor	%xmm14, %xmm6
-    movdqa	%xmm6, %xmm2
-    psrld	$8, %xmm2
-    pslld	$24, %xmm6
-    por	%xmm2, %xmm6
+    b3_vec_rol %xmm6, %xmm2, 8, 24
     paddd	144(%rsp), %xmm12
     paddd	%xmm1, %xmm12
     pxor	%xmm12, %xmm15
-    movdqa	%xmm15, %xmm2
-    psrld	$8, %xmm2
-    pslld	$24, %xmm15
-    por	%xmm2, %xmm15
+    b3_vec_rol %xmm15, %xmm2, 8, 24
     paddd	-64(%rsp), %xmm13
     paddd	%xmm3, %xmm13
     pxor	%xmm13, %xmm9
-    movdqa	%xmm9, %xmm2
-    pslld	$24, %xmm9
-    psrld	$8, %xmm2
-    por	%xmm2, %xmm9
+    b3_vec_rol_left_first %xmm9, %xmm2, 8, 24
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm7, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm0
-    por	%xmm2, %xmm0
+    b3_vec_rol %xmm0, %xmm2, 7, 25
     paddd	%xmm6, %xmm5
     pxor	%xmm5, %xmm4
-    movdqa	%xmm4, %xmm2
-    pslld	$25, %xmm4
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm4
+    b3_vec_rol_left_first %xmm4, %xmm2, 7, 25
     paddd	%xmm15, %xmm8
     pxor	%xmm8, %xmm1
-    movdqa	%xmm1, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm1
-    por	%xmm2, %xmm1
+    b3_vec_rol %xmm1, %xmm2, 7, 25
     paddd	%xmm9, %xmm10
     pxor	%xmm10, %xmm3
-    movdqa	%xmm3, %xmm2
-    pslld	$25, %xmm3
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm3
+    b3_vec_rol_left_first %xmm3, %xmm2, 7, 25
     paddd	-48(%rsp), %xmm11
     paddd	%xmm4, %xmm11
     pxor	%xmm11, %xmm9
-    movdqa	%xmm9, %xmm2
-    psrld	$16, %xmm2
-    pslld	$16, %xmm9
-    por	%xmm2, %xmm9
+    b3_vec_rol %xmm9, %xmm2, 16, 16
     paddd	-80(%rsp), %xmm14
     paddd	%xmm1, %xmm14
     pxor	%xmm14, %xmm7
-    movdqa	%xmm7, %xmm2
-    psrld	$16, %xmm2
-    pslld	$16, %xmm7
-    por	%xmm2, %xmm7
+    b3_vec_rol %xmm7, %xmm2, 16, 16
     paddd	16(%rsp), %xmm12
     paddd	%xmm3, %xmm12
     pxor	%xmm12, %xmm6
-    movdqa	%xmm6, %xmm2
-    psrld	$16, %xmm2
-    pslld	$16, %xmm6
-    por	%xmm2, %xmm6
+    b3_vec_rol %xmm6, %xmm2, 16, 16
     paddd	112(%rsp), %xmm13
     paddd	%xmm0, %xmm13
     pxor	%xmm13, %xmm15
-    movdqa	%xmm15, %xmm2
-    pslld	$16, %xmm15
-    psrld	$16, %xmm2
-    por	%xmm2, %xmm15
+    b3_vec_rol_left_first %xmm15, %xmm2, 16, 16
     paddd	%xmm9, %xmm8
     pxor	%xmm8, %xmm4
-    movdqa	%xmm4, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm4
-    por	%xmm2, %xmm4
+    b3_vec_rol %xmm4, %xmm2, 12, 20
     paddd	%xmm7, %xmm10
     pxor	%xmm10, %xmm1
-    movdqa	%xmm1, %xmm2
-    pslld	$20, %xmm1
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm1
+    b3_vec_rol_left_first %xmm1, %xmm2, 12, 20
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm6, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm3
-    movdqa	%xmm3, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm3
-    por	%xmm2, %xmm3
+    b3_vec_rol %xmm3, %xmm2, 12, 20
     paddd	%xmm15, %xmm5
     pxor	%xmm5, %xmm0
-    movdqa	%xmm0, %xmm2
-    pslld	$20, %xmm0
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm0
+    b3_vec_rol_left_first %xmm0, %xmm2, 12, 20
     paddd	-96(%rsp), %xmm11
     paddd	%xmm4, %xmm11
     pxor	%xmm11, %xmm9
-    movdqa	%xmm9, %xmm2
-    psrld	$8, %xmm2
-    pslld	$24, %xmm9
-    por	%xmm2, %xmm9
+    b3_vec_rol %xmm9, %xmm2, 8, 24
     paddd	80(%rsp), %xmm14
     paddd	%xmm1, %xmm14
     pxor	%xmm14, %xmm7
-    movdqa	%xmm7, %xmm2
-    psrld	$8, %xmm2
-    pslld	$24, %xmm7
-    por	%xmm2, %xmm7
+    b3_vec_rol %xmm7, %xmm2, 8, 24
     paddd	32(%rsp), %xmm12
     paddd	%xmm3, %xmm12
     pxor	%xmm12, %xmm6
-    movdqa	%xmm6, %xmm2
-    psrld	$8, %xmm2
-    pslld	$24, %xmm6
-    por	%xmm2, %xmm6
+    b3_vec_rol %xmm6, %xmm2, 8, 24
     paddd	96(%rsp), %xmm13
     paddd	%xmm0, %xmm13
     pxor	%xmm13, %xmm15
-    movdqa	%xmm15, %xmm2
-    pslld	$24, %xmm15
-    psrld	$8, %xmm2
-    por	%xmm2, %xmm15
+    b3_vec_rol_left_first %xmm15, %xmm2, 8, 24
     paddd	%xmm9, %xmm8
     pxor	%xmm8, %xmm4
-    movdqa	%xmm4, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm4
-    por	%xmm2, %xmm4
+    b3_vec_rol %xmm4, %xmm2, 7, 25
     paddd	%xmm7, %xmm10
     pxor	%xmm10, %xmm1
-    movdqa	%xmm1, %xmm2
-    pslld	$25, %xmm1
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm1
+    b3_vec_rol_left_first %xmm1, %xmm2, 7, 25
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm6, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm3
-    movdqa	%xmm3, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm3
-    por	%xmm2, %xmm3
+    b3_vec_rol %xmm3, %xmm2, 7, 25
     paddd	%xmm15, %xmm5
     pxor	%xmm5, %xmm0
-    movdqa	%xmm0, %xmm2
-    pslld	$25, %xmm0
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm0
+    b3_vec_rol_left_first %xmm0, %xmm2, 7, 25
     paddd	-32(%rsp), %xmm11
     paddd	%xmm0, %xmm11
     pxor	%xmm11, %xmm7
-    movdqa	%xmm7, %xmm2
-    psrld	$16, %xmm2
-    pslld	$16, %xmm7
-    por	%xmm2, %xmm7
+    b3_vec_rol %xmm7, %xmm2, 16, 16
     paddd	48(%rsp), %xmm14
     paddd	%xmm4, %xmm14
     pxor	%xmm14, %xmm6
-    movdqa	%xmm6, %xmm2
-    psrld	$16, %xmm2
-    pslld	$16, %xmm6
-    por	%xmm2, %xmm6
+    b3_vec_rol %xmm6, %xmm2, 16, 16
     paddd	-64(%rsp), %xmm12
     paddd	%xmm1, %xmm12
     pxor	%xmm12, %xmm15
-    movdqa	%xmm15, %xmm2
-    psrld	$16, %xmm2
-    pslld	$16, %xmm15
-    por	%xmm2, %xmm15
+    b3_vec_rol %xmm15, %xmm2, 16, 16
     paddd	-112(%rsp), %xmm13
     paddd	%xmm3, %xmm13
     pxor	%xmm13, %xmm9
-    movdqa	%xmm9, %xmm2
-    pslld	$16, %xmm9
-    psrld	$16, %xmm2
-    por	%xmm2, %xmm9
+    b3_vec_rol_left_first %xmm9, %xmm2, 16, 16
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm7, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm0
-    por	%xmm2, %xmm0
+    b3_vec_rol %xmm0, %xmm2, 12, 20
     paddd	%xmm6, %xmm5
     pxor	%xmm5, %xmm4
-    movdqa	%xmm4, %xmm2
-    pslld	$20, %xmm4
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm4
+    b3_vec_rol_left_first %xmm4, %xmm2, 12, 20
     paddd	%xmm15, %xmm8
     pxor	%xmm8, %xmm1
-    movdqa	%xmm1, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm1
-    por	%xmm2, %xmm1
+    b3_vec_rol %xmm1, %xmm2, 12, 20
     paddd	%xmm9, %xmm10
     pxor	%xmm10, %xmm3
-    movdqa	%xmm3, %xmm2
-    pslld	$20, %xmm3
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm3
+    b3_vec_rol_left_first %xmm3, %xmm2, 12, 20
     paddd	-16(%rsp), %xmm11
     paddd	%xmm0, %xmm11
     pxor	%xmm11, %xmm7
-    movdqa	%xmm7, %xmm2
-    psrld	$8, %xmm2
-    pslld	$24, %xmm7
-    por	%xmm2, %xmm7
+    b3_vec_rol %xmm7, %xmm2, 8, 24
     paddd	-80(%rsp), %xmm14
     paddd	%xmm4, %xmm14
     pxor	%xmm14, %xmm6
-    movdqa	%xmm6, %xmm2
-    psrld	$8, %xmm2
-    pslld	$24, %xmm6
-    por	%xmm2, %xmm6
+    b3_vec_rol %xmm6, %xmm2, 8, 24
     paddd	128(%rsp), %xmm12
     paddd	%xmm1, %xmm12
     pxor	%xmm12, %xmm15
-    movdqa	%xmm15, %xmm2
-    psrld	$8, %xmm2
-    pslld	$24, %xmm15
-    por	%xmm2, %xmm15
+    b3_vec_rol %xmm15, %xmm2, 8, 24
     paddd	32(%rsp), %xmm13
     paddd	%xmm3, %xmm13
     pxor	%xmm13, %xmm9
-    movdqa	%xmm9, %xmm2
-    pslld	$24, %xmm9
-    psrld	$8, %xmm2
-    por	%xmm2, %xmm9
+    b3_vec_rol_left_first %xmm9, %xmm2, 8, 24
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm7, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm0
-    por	%xmm2, %xmm0
+    b3_vec_rol %xmm0, %xmm2, 7, 25
     paddd	%xmm6, %xmm5
     pxor	%xmm5, %xmm4
-    movdqa	%xmm4, %xmm2
-    pslld	$25, %xmm4
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm4
+    b3_vec_rol_left_first %xmm4, %xmm2, 7, 25
     paddd	%xmm15, %xmm8
     pxor	%xmm8, %xmm1
-    movdqa	%xmm1, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm1
-    por	%xmm2, %xmm1
+    b3_vec_rol %xmm1, %xmm2, 7, 25
     paddd	%xmm9, %xmm10
     pxor	%xmm10, %xmm3
-    movdqa	%xmm3, %xmm2
-    pslld	$25, %xmm3
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm3
+    b3_vec_rol_left_first %xmm3, %xmm2, 7, 25
     paddd	64(%rsp), %xmm11
     paddd	%xmm4, %xmm11
     pxor	%xmm11, %xmm9
-    movdqa	%xmm9, %xmm2
-    psrld	$16, %xmm2
-    pslld	$16, %xmm9
-    por	%xmm2, %xmm9
+    b3_vec_rol %xmm9, %xmm2, 16, 16
     paddd	16(%rsp), %xmm14
     paddd	%xmm1, %xmm14
     pxor	%xmm14, %xmm7
-    movdqa	%xmm7, %xmm2
-    psrld	$16, %xmm2
-    pslld	$16, %xmm7
-    por	%xmm2, %xmm7
+    b3_vec_rol %xmm7, %xmm2, 16, 16
     paddd	-96(%rsp), %xmm12
     paddd	%xmm3, %xmm12
     pxor	%xmm12, %xmm6
-    movdqa	%xmm6, %xmm2
-    psrld	$16, %xmm2
-    pslld	$16, %xmm6
-    por	%xmm2, %xmm6
+    b3_vec_rol %xmm6, %xmm2, 16, 16
     paddd	96(%rsp), %xmm13
     paddd	%xmm0, %xmm13
     pxor	%xmm13, %xmm15
-    movdqa	%xmm15, %xmm2
-    pslld	$16, %xmm15
-    psrld	$16, %xmm2
-    por	%xmm2, %xmm15
+    b3_vec_rol_left_first %xmm15, %xmm2, 16, 16
     paddd	%xmm9, %xmm8
     pxor	%xmm8, %xmm4
-    movdqa	%xmm4, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm4
-    por	%xmm2, %xmm4
+    b3_vec_rol %xmm4, %xmm2, 12, 20
     paddd	%xmm7, %xmm10
     pxor	%xmm10, %xmm1
-    movdqa	%xmm1, %xmm2
-    pslld	$20, %xmm1
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm1
+    b3_vec_rol_left_first %xmm1, %xmm2, 12, 20
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm6, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm3
-    movdqa	%xmm3, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm3
-    por	%xmm2, %xmm3
+    b3_vec_rol %xmm3, %xmm2, 12, 20
     paddd	%xmm15, %xmm5
     pxor	%xmm5, %xmm0
-    movdqa	%xmm0, %xmm2
-    pslld	$20, %xmm0
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm0
+    b3_vec_rol_left_first %xmm0, %xmm2, 12, 20
     paddd	80(%rsp), %xmm11
     paddd	%xmm4, %xmm11
     pxor	%xmm11, %xmm9
-    movdqa	%xmm9, %xmm2
-    psrld	$8, %xmm2
-    pslld	$24, %xmm9
-    por	%xmm2, %xmm9
+    b3_vec_rol %xmm9, %xmm2, 8, 24
     paddd	144(%rsp), %xmm14
     paddd	%xmm1, %xmm14
     pxor	%xmm14, %xmm7
-    movdqa	%xmm7, %xmm2
-    psrld	$8, %xmm2
-    pslld	$24, %xmm7
-    por	%xmm2, %xmm7
+    b3_vec_rol %xmm7, %xmm2, 8, 24
     paddd	112(%rsp), %xmm12
     paddd	%xmm3, %xmm12
     pxor	%xmm12, %xmm6
-    movdqa	%xmm6, %xmm2
-    psrld	$8, %xmm2
-    pslld	$24, %xmm6
-    por	%xmm2, %xmm6
+    b3_vec_rol %xmm6, %xmm2, 8, 24
     paddd	-48(%rsp), %xmm13
     paddd	%xmm0, %xmm13
     pxor	%xmm13, %xmm15
-    movdqa	%xmm15, %xmm2
-    pslld	$24, %xmm15
-    psrld	$8, %xmm2
-    por	%xmm2, %xmm15
+    b3_vec_rol_left_first %xmm15, %xmm2, 8, 24
     paddd	%xmm9, %xmm8
     pxor	%xmm8, %xmm4
-    movdqa	%xmm4, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm4
-    por	%xmm2, %xmm4
+    b3_vec_rol %xmm4, %xmm2, 7, 25
     paddd	%xmm7, %xmm10
     pxor	%xmm10, %xmm1
-    movdqa	%xmm1, %xmm2
-    pslld	$25, %xmm1
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm1
+    b3_vec_rol_left_first %xmm1, %xmm2, 7, 25
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm6, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm3
-    movdqa	%xmm3, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm3
-    por	%xmm2, %xmm3
+    b3_vec_rol %xmm3, %xmm2, 7, 25
     paddd	%xmm15, %xmm5
     pxor	%xmm5, %xmm0
-    movdqa	%xmm0, %xmm2
-    pslld	$25, %xmm0
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm0
+    b3_vec_rol_left_first %xmm0, %xmm2, 7, 25
     paddd	48(%rsp), %xmm11
     paddd	%xmm0, %xmm11
     pxor	%xmm11, %xmm7
-    movdqa	%xmm7, %xmm2
-    psrld	$16, %xmm2
-    pslld	$16, %xmm7
-    por	%xmm2, %xmm7
+    b3_vec_rol %xmm7, %xmm2, 16, 16
     paddd	-80(%rsp), %xmm14
     paddd	%xmm4, %xmm14
     pxor	%xmm14, %xmm6
-    movdqa	%xmm6, %xmm2
-    psrld	$16, %xmm2
-    pslld	$16, %xmm6
-    por	%xmm2, %xmm6
+    b3_vec_rol %xmm6, %xmm2, 16, 16
     paddd	32(%rsp), %xmm12
     paddd	%xmm1, %xmm12
     pxor	%xmm12, %xmm15
-    movdqa	%xmm15, %xmm2
-    psrld	$16, %xmm2
-    pslld	$16, %xmm15
-    por	%xmm2, %xmm15
+    b3_vec_rol %xmm15, %xmm2, 16, 16
     paddd	-64(%rsp), %xmm13
     paddd	%xmm3, %xmm13
     pxor	%xmm13, %xmm9
-    movdqa	%xmm9, %xmm2
-    pslld	$16, %xmm9
-    psrld	$16, %xmm2
-    por	%xmm2, %xmm9
+    b3_vec_rol_left_first %xmm9, %xmm2, 16, 16
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm7, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm0
-    por	%xmm2, %xmm0
+    b3_vec_rol %xmm0, %xmm2, 12, 20
     paddd	%xmm6, %xmm5
     pxor	%xmm5, %xmm4
-    movdqa	%xmm4, %xmm2
-    pslld	$20, %xmm4
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm4
+    b3_vec_rol_left_first %xmm4, %xmm2, 12, 20
     paddd	%xmm15, %xmm8
     pxor	%xmm8, %xmm1
-    movdqa	%xmm1, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm1
-    por	%xmm2, %xmm1
+    b3_vec_rol %xmm1, %xmm2, 12, 20
     paddd	%xmm9, %xmm10
     pxor	%xmm10, %xmm3
-    movdqa	%xmm3, %xmm2
-    pslld	$20, %xmm3
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm3
+    b3_vec_rol_left_first %xmm3, %xmm2, 12, 20
     paddd	-112(%rsp), %xmm11
     paddd	%xmm0, %xmm11
     pxor	%xmm11, %xmm7
-    movdqa	%xmm7, %xmm2
-    psrld	$8, %xmm2
-    pslld	$24, %xmm7
-    por	%xmm2, %xmm7
+    b3_vec_rol %xmm7, %xmm2, 8, 24
     paddd	16(%rsp), %xmm14
     paddd	%xmm4, %xmm14
     pxor	%xmm14, %xmm6
-    movdqa	%xmm6, %xmm2
-    psrld	$8, %xmm2
-    pslld	$24, %xmm6
-    por	%xmm2, %xmm6
+    b3_vec_rol %xmm6, %xmm2, 8, 24
     paddd	-32(%rsp), %xmm12
     paddd	%xmm1, %xmm12
     pxor	%xmm12, %xmm15
-    movdqa	%xmm15, %xmm2
-    psrld	$8, %xmm2
-    pslld	$24, %xmm15
-    por	%xmm2, %xmm15
+    b3_vec_rol %xmm15, %xmm2, 8, 24
     paddd	112(%rsp), %xmm13
     paddd	%xmm3, %xmm13
     pxor	%xmm13, %xmm9
-    movdqa	%xmm9, %xmm2
-    pslld	$24, %xmm9
-    psrld	$8, %xmm2
-    por	%xmm2, %xmm9
+    b3_vec_rol_left_first %xmm9, %xmm2, 8, 24
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm7, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm0
-    por	%xmm2, %xmm0
+    b3_vec_rol %xmm0, %xmm2, 7, 25
     paddd	%xmm6, %xmm5
     pxor	%xmm5, %xmm4
-    movdqa	%xmm4, %xmm2
-    pslld	$25, %xmm4
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm4
+    b3_vec_rol_left_first %xmm4, %xmm2, 7, 25
     paddd	%xmm15, %xmm8
     pxor	%xmm8, %xmm1
-    movdqa	%xmm1, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm1
-    por	%xmm2, %xmm1
+    b3_vec_rol %xmm1, %xmm2, 7, 25
     paddd	%xmm9, %xmm10
     pxor	%xmm10, %xmm3
-    movdqa	%xmm3, %xmm2
-    pslld	$25, %xmm3
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm3
+    b3_vec_rol_left_first %xmm3, %xmm2, 7, 25
     paddd	-16(%rsp), %xmm11
     paddd	%xmm4, %xmm11
     pxor	%xmm11, %xmm9
-    movdqa	%xmm9, %xmm2
-    psrld	$16, %xmm2
-    pslld	$16, %xmm9
-    por	%xmm2, %xmm9
+    b3_vec_rol %xmm9, %xmm2, 16, 16
     paddd	-96(%rsp), %xmm14
     paddd	%xmm1, %xmm14
     pxor	%xmm14, %xmm7
-    movdqa	%xmm7, %xmm2
-    psrld	$16, %xmm2
-    pslld	$16, %xmm7
-    por	%xmm2, %xmm7
+    b3_vec_rol %xmm7, %xmm2, 16, 16
     paddd	80(%rsp), %xmm12
     paddd	%xmm3, %xmm12
     pxor	%xmm12, %xmm6
-    movdqa	%xmm6, %xmm2
-    psrld	$16, %xmm2
-    pslld	$16, %xmm6
-    por	%xmm2, %xmm6
+    b3_vec_rol %xmm6, %xmm2, 16, 16
     paddd	-48(%rsp), %xmm13
     paddd	%xmm0, %xmm13
     pxor	%xmm13, %xmm15
-    movdqa	%xmm15, %xmm2
-    pslld	$16, %xmm15
-    psrld	$16, %xmm2
-    por	%xmm2, %xmm15
+    b3_vec_rol_left_first %xmm15, %xmm2, 16, 16
     paddd	%xmm9, %xmm8
     pxor	%xmm8, %xmm4
-    movdqa	%xmm4, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm4
-    por	%xmm2, %xmm4
+    b3_vec_rol %xmm4, %xmm2, 12, 20
     paddd	%xmm7, %xmm10
     pxor	%xmm10, %xmm1
-    movdqa	%xmm1, %xmm2
-    pslld	$20, %xmm1
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm1
+    b3_vec_rol_left_first %xmm1, %xmm2, 12, 20
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm6, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm3
-    movdqa	%xmm3, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm3
-    por	%xmm2, %xmm3
+    b3_vec_rol %xmm3, %xmm2, 12, 20
     paddd	%xmm15, %xmm5
     pxor	%xmm5, %xmm0
-    movdqa	%xmm0, %xmm2
-    pslld	$20, %xmm0
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm0
+    b3_vec_rol_left_first %xmm0, %xmm2, 12, 20
     paddd	144(%rsp), %xmm11
     paddd	%xmm4, %xmm11
     pxor	%xmm11, %xmm9
-    movdqa	%xmm9, %xmm2
-    psrld	$8, %xmm2
-    pslld	$24, %xmm9
-    por	%xmm2, %xmm9
+    b3_vec_rol %xmm9, %xmm2, 8, 24
     paddd	128(%rsp), %xmm14
     paddd	%xmm1, %xmm14
     pxor	%xmm14, %xmm7
-    movdqa	%xmm7, %xmm2
-    psrld	$8, %xmm2
-    pslld	$24, %xmm7
-    por	%xmm2, %xmm7
+    b3_vec_rol %xmm7, %xmm2, 8, 24
     paddd	96(%rsp), %xmm12
     paddd	%xmm3, %xmm12
     pxor	%xmm12, %xmm6
-    movdqa	%xmm6, %xmm2
-    psrld	$8, %xmm2
-    pslld	$24, %xmm6
-    por	%xmm2, %xmm6
+    b3_vec_rol %xmm6, %xmm2, 8, 24
     paddd	64(%rsp), %xmm13
     paddd	%xmm0, %xmm13
     pxor	%xmm13, %xmm15
-    movdqa	%xmm15, %xmm2
-    pslld	$24, %xmm15
-    psrld	$8, %xmm2
-    por	%xmm2, %xmm15
+    b3_vec_rol_left_first %xmm15, %xmm2, 8, 24
     paddd	%xmm9, %xmm8
     pxor	%xmm8, %xmm4
-    movdqa	%xmm4, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm4
-    por	%xmm2, %xmm4
+    b3_vec_rol %xmm4, %xmm2, 7, 25
     paddd	%xmm7, %xmm10
     pxor	%xmm10, %xmm1
-    movdqa	%xmm1, %xmm2
-    pslld	$25, %xmm1
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm1
+    b3_vec_rol_left_first %xmm1, %xmm2, 7, 25
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm6, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm3
-    movdqa	%xmm3, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm3
-    por	%xmm2, %xmm3
+    b3_vec_rol %xmm3, %xmm2, 7, 25
     paddd	%xmm15, %xmm5
     pxor	%xmm5, %xmm0
-    movdqa	%xmm0, %xmm2
-    pslld	$25, %xmm0
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm0
+    b3_vec_rol_left_first %xmm0, %xmm2, 7, 25
     paddd	-80(%rsp), %xmm11
     paddd	%xmm0, %xmm11
     pxor	%xmm11, %xmm7
-    movdqa	%xmm7, %xmm2
-    psrld	$16, %xmm2
-    pslld	$16, %xmm7
-    por	%xmm2, %xmm7
+    b3_vec_rol %xmm7, %xmm2, 16, 16
     paddd	16(%rsp), %xmm14
     paddd	%xmm4, %xmm14
     pxor	%xmm14, %xmm6
-    movdqa	%xmm6, %xmm2
-    psrld	$16, %xmm2
-    pslld	$16, %xmm6
-    por	%xmm2, %xmm6
+    b3_vec_rol %xmm6, %xmm2, 16, 16
     paddd	112(%rsp), %xmm12
     paddd	%xmm1, %xmm12
     pxor	%xmm12, %xmm15
-    movdqa	%xmm15, %xmm2
-    psrld	$16, %xmm2
-    pslld	$16, %xmm15
-    por	%xmm2, %xmm15
+    b3_vec_rol %xmm15, %xmm2, 16, 16
     paddd	32(%rsp), %xmm13
     paddd	%xmm3, %xmm13
     pxor	%xmm13, %xmm9
-    movdqa	%xmm9, %xmm2
-    pslld	$16, %xmm9
-    psrld	$16, %xmm2
-    por	%xmm2, %xmm9
+    b3_vec_rol_left_first %xmm9, %xmm2, 16, 16
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm7, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm0
-    por	%xmm2, %xmm0
+    b3_vec_rol %xmm0, %xmm2, 12, 20
     paddd	%xmm6, %xmm5
     pxor	%xmm5, %xmm4
-    movdqa	%xmm4, %xmm2
-    pslld	$20, %xmm4
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm4
+    b3_vec_rol_left_first %xmm4, %xmm2, 12, 20
     paddd	%xmm15, %xmm8
     pxor	%xmm8, %xmm1
-    movdqa	%xmm1, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm1
-    por	%xmm2, %xmm1
+    b3_vec_rol %xmm1, %xmm2, 12, 20
     paddd	%xmm9, %xmm10
     pxor	%xmm10, %xmm3
-    movdqa	%xmm3, %xmm2
-    pslld	$20, %xmm3
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm3
+    b3_vec_rol_left_first %xmm3, %xmm2, 12, 20
     paddd	-64(%rsp), %xmm11
     paddd	%xmm0, %xmm11
     pxor	%xmm11, %xmm7
-    movdqa	%xmm7, %xmm2
-    psrld	$8, %xmm2
-    pslld	$24, %xmm7
-    por	%xmm2, %xmm7
+    b3_vec_rol %xmm7, %xmm2, 8, 24
     paddd	-96(%rsp), %xmm14
     paddd	%xmm4, %xmm14
     pxor	%xmm14, %xmm6
-    movdqa	%xmm6, %xmm2
-    psrld	$8, %xmm2
-    pslld	$24, %xmm6
-    por	%xmm2, %xmm6
+    b3_vec_rol %xmm6, %xmm2, 8, 24
     paddd	48(%rsp), %xmm12
     paddd	%xmm1, %xmm12
     pxor	%xmm12, %xmm15
-    movdqa	%xmm15, %xmm2
-    psrld	$8, %xmm2
-    pslld	$24, %xmm15
-    por	%xmm2, %xmm15
+    b3_vec_rol %xmm15, %xmm2, 8, 24
     paddd	96(%rsp), %xmm13
     paddd	%xmm3, %xmm13
     pxor	%xmm13, %xmm9
-    movdqa	%xmm9, %xmm2
-    pslld	$24, %xmm9
-    psrld	$8, %xmm2
-    por	%xmm2, %xmm9
+    b3_vec_rol_left_first %xmm9, %xmm2, 8, 24
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm7, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm0
-    por	%xmm2, %xmm0
+    b3_vec_rol %xmm0, %xmm2, 7, 25
     paddd	%xmm6, %xmm5
     pxor	%xmm5, %xmm4
-    movdqa	%xmm4, %xmm2
-    pslld	$25, %xmm4
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm4
+    b3_vec_rol_left_first %xmm4, %xmm2, 7, 25
     paddd	%xmm15, %xmm8
     pxor	%xmm8, %xmm1
-    movdqa	%xmm1, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm1
-    por	%xmm2, %xmm1
+    b3_vec_rol %xmm1, %xmm2, 7, 25
     paddd	%xmm9, %xmm10
     pxor	%xmm10, %xmm3
-    movdqa	%xmm3, %xmm2
-    pslld	$25, %xmm3
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm3
+    b3_vec_rol_left_first %xmm3, %xmm2, 7, 25
     paddd	-112(%rsp), %xmm11
     paddd	%xmm4, %xmm11
     pxor	%xmm11, %xmm9
-    movdqa	%xmm9, %xmm2
-    psrld	$16, %xmm2
-    pslld	$16, %xmm9
-    por	%xmm2, %xmm9
+    b3_vec_rol %xmm9, %xmm2, 16, 16
     paddd	80(%rsp), %xmm14
     paddd	%xmm1, %xmm14
     pxor	%xmm14, %xmm7
-    movdqa	%xmm7, %xmm2
-    psrld	$16, %xmm2
-    pslld	$16, %xmm7
-    por	%xmm2, %xmm7
+    b3_vec_rol %xmm7, %xmm2, 16, 16
     paddd	144(%rsp), %xmm12
     paddd	%xmm3, %xmm12
     pxor	%xmm12, %xmm6
-    movdqa	%xmm6, %xmm2
-    psrld	$16, %xmm2
-    pslld	$16, %xmm6
-    por	%xmm2, %xmm6
+    b3_vec_rol %xmm6, %xmm2, 16, 16
     paddd	64(%rsp), %xmm13
     paddd	%xmm0, %xmm13
     pxor	%xmm13, %xmm15
-    movdqa	%xmm15, %xmm2
-    pslld	$16, %xmm15
-    psrld	$16, %xmm2
-    por	%xmm2, %xmm15
+    b3_vec_rol_left_first %xmm15, %xmm2, 16, 16
     paddd	%xmm9, %xmm8
     pxor	%xmm8, %xmm4
-    movdqa	%xmm4, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm4
-    por	%xmm2, %xmm4
+    b3_vec_rol %xmm4, %xmm2, 12, 20
     paddd	%xmm7, %xmm10
     pxor	%xmm10, %xmm1
-    movdqa	%xmm1, %xmm2
-    pslld	$20, %xmm1
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm1
+    b3_vec_rol_left_first %xmm1, %xmm2, 12, 20
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm6, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm3
-    movdqa	%xmm3, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm3
-    por	%xmm2, %xmm3
+    b3_vec_rol %xmm3, %xmm2, 12, 20
     paddd	%xmm15, %xmm5
     pxor	%xmm5, %xmm0
-    movdqa	%xmm0, %xmm2
-    pslld	$20, %xmm0
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm0
+    b3_vec_rol_left_first %xmm0, %xmm2, 12, 20
     paddd	128(%rsp), %xmm11
     paddd	%xmm4, %xmm11
     pxor	%xmm11, %xmm9
-    movdqa	%xmm9, %xmm2
-    psrld	$8, %xmm2
-    pslld	$24, %xmm9
-    por	%xmm2, %xmm9
+    b3_vec_rol %xmm9, %xmm2, 8, 24
     paddd	-32(%rsp), %xmm14
     paddd	%xmm1, %xmm14
     pxor	%xmm14, %xmm7
-    movdqa	%xmm7, %xmm2
-    psrld	$8, %xmm2
-    pslld	$24, %xmm7
-    por	%xmm2, %xmm7
+    b3_vec_rol %xmm7, %xmm2, 8, 24
     paddd	-48(%rsp), %xmm12
     paddd	%xmm3, %xmm12
     pxor	%xmm12, %xmm6
-    movdqa	%xmm6, %xmm2
-    psrld	$8, %xmm2
-    pslld	$24, %xmm6
-    por	%xmm2, %xmm6
+    b3_vec_rol %xmm6, %xmm2, 8, 24
     paddd	-16(%rsp), %xmm13
     paddd	%xmm0, %xmm13
     pxor	%xmm13, %xmm15
-    movdqa	%xmm15, %xmm2
-    pslld	$24, %xmm15
-    psrld	$8, %xmm2
-    por	%xmm2, %xmm15
+    b3_vec_rol_left_first %xmm15, %xmm2, 8, 24
     paddd	%xmm9, %xmm8
     pxor	%xmm8, %xmm4
-    movdqa	%xmm4, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm4
-    por	%xmm2, %xmm4
+    b3_vec_rol %xmm4, %xmm2, 7, 25
     paddd	%xmm7, %xmm10
     pxor	%xmm10, %xmm1
-    movdqa	%xmm1, %xmm2
-    pslld	$25, %xmm1
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm1
+    b3_vec_rol_left_first %xmm1, %xmm2, 7, 25
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm6, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm3
-    movdqa	%xmm3, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm3
-    por	%xmm2, %xmm3
+    b3_vec_rol %xmm3, %xmm2, 7, 25
     paddd	%xmm15, %xmm5
     pxor	%xmm5, %xmm0
-    movdqa	%xmm0, %xmm2
-    pslld	$25, %xmm0
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm0
+    b3_vec_rol_left_first %xmm0, %xmm2, 7, 25
     paddd	16(%rsp), %xmm11
     paddd	%xmm0, %xmm11
     pxor	%xmm11, %xmm7
-    movdqa	%xmm7, %xmm2
-    psrld	$16, %xmm2
-    pslld	$16, %xmm7
-    por	%xmm2, %xmm7
+    b3_vec_rol %xmm7, %xmm2, 16, 16
     paddd	-96(%rsp), %xmm14
     paddd	%xmm4, %xmm14
     pxor	%xmm14, %xmm6
-    movdqa	%xmm6, %xmm2
-    psrld	$16, %xmm2
-    pslld	$16, %xmm6
-    por	%xmm2, %xmm6
+    b3_vec_rol %xmm6, %xmm2, 16, 16
     paddd	96(%rsp), %xmm12
     paddd	%xmm1, %xmm12
     pxor	%xmm12, %xmm15
-    movdqa	%xmm15, %xmm2
-    psrld	$16, %xmm2
-    pslld	$16, %xmm15
-    por	%xmm2, %xmm15
+    b3_vec_rol %xmm15, %xmm2, 16, 16
     paddd	112(%rsp), %xmm13
     paddd	%xmm3, %xmm13
     pxor	%xmm13, %xmm9
-    movdqa	%xmm9, %xmm2
-    pslld	$16, %xmm9
-    psrld	$16, %xmm2
-    por	%xmm2, %xmm9
+    b3_vec_rol_left_first %xmm9, %xmm2, 16, 16
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm7, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm0
-    por	%xmm2, %xmm0
+    b3_vec_rol %xmm0, %xmm2, 12, 20
     paddd	%xmm6, %xmm5
     pxor	%xmm5, %xmm4
-    movdqa	%xmm4, %xmm2
-    pslld	$20, %xmm4
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm4
+    b3_vec_rol_left_first %xmm4, %xmm2, 12, 20
     paddd	%xmm15, %xmm8
     pxor	%xmm8, %xmm1
-    movdqa	%xmm1, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm1
-    por	%xmm2, %xmm1
+    b3_vec_rol %xmm1, %xmm2, 12, 20
     paddd	%xmm9, %xmm10
     pxor	%xmm10, %xmm3
-    movdqa	%xmm3, %xmm2
-    pslld	$20, %xmm3
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm3
+    b3_vec_rol_left_first %xmm3, %xmm2, 12, 20
     paddd	32(%rsp), %xmm11
     paddd	%xmm0, %xmm11
     pxor	%xmm11, %xmm7
-    movdqa	%xmm7, %xmm2
-    psrld	$8, %xmm2
-    pslld	$24, %xmm7
-    por	%xmm2, %xmm7
+    b3_vec_rol %xmm7, %xmm2, 8, 24
     paddd	80(%rsp), %xmm14
     paddd	%xmm4, %xmm14
     pxor	%xmm14, %xmm6
-    movdqa	%xmm6, %xmm2
-    psrld	$8, %xmm2
-    pslld	$24, %xmm6
-    por	%xmm2, %xmm6
+    b3_vec_rol %xmm6, %xmm2, 8, 24
     paddd	-80(%rsp), %xmm12
     paddd	%xmm1, %xmm12
     pxor	%xmm12, %xmm15
-    movdqa	%xmm15, %xmm2
-    psrld	$8, %xmm2
-    pslld	$24, %xmm15
-    por	%xmm2, %xmm15
+    b3_vec_rol %xmm15, %xmm2, 8, 24
     paddd	-48(%rsp), %xmm13
     paddd	%xmm3, %xmm13
     pxor	%xmm13, %xmm9
-    movdqa	%xmm9, %xmm2
-    pslld	$24, %xmm9
-    psrld	$8, %xmm2
-    por	%xmm2, %xmm9
+    b3_vec_rol_left_first %xmm9, %xmm2, 8, 24
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm7, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm0
-    por	%xmm2, %xmm0
+    b3_vec_rol %xmm0, %xmm2, 7, 25
     paddd	%xmm6, %xmm5
     pxor	%xmm5, %xmm4
-    movdqa	%xmm4, %xmm2
-    pslld	$25, %xmm4
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm4
+    b3_vec_rol_left_first %xmm4, %xmm2, 7, 25
     paddd	%xmm15, %xmm8
     pxor	%xmm8, %xmm1
-    movdqa	%xmm1, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm1
-    por	%xmm2, %xmm1
+    b3_vec_rol %xmm1, %xmm2, 7, 25
     paddd	%xmm9, %xmm10
     pxor	%xmm10, %xmm3
-    movdqa	%xmm3, %xmm2
-    pslld	$25, %xmm3
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm3
+    b3_vec_rol_left_first %xmm3, %xmm2, 7, 25
     paddd	-64(%rsp), %xmm11
     paddd	%xmm4, %xmm11
     pxor	%xmm11, %xmm9
-    movdqa	%xmm9, %xmm2
-    psrld	$16, %xmm2
-    pslld	$16, %xmm9
-    por	%xmm2, %xmm9
+    b3_vec_rol %xmm9, %xmm2, 16, 16
     paddd	144(%rsp), %xmm14
     paddd	%xmm1, %xmm14
     pxor	%xmm14, %xmm7
-    movdqa	%xmm7, %xmm2
-    psrld	$16, %xmm2
-    pslld	$16, %xmm7
-    por	%xmm2, %xmm7
+    b3_vec_rol %xmm7, %xmm2, 16, 16
     paddd	128(%rsp), %xmm12
     paddd	%xmm3, %xmm12
     pxor	%xmm12, %xmm6
-    movdqa	%xmm6, %xmm2
-    psrld	$16, %xmm2
-    pslld	$16, %xmm6
-    por	%xmm2, %xmm6
+    b3_vec_rol %xmm6, %xmm2, 16, 16
     paddd	-16(%rsp), %xmm13
     paddd	%xmm0, %xmm13
     pxor	%xmm13, %xmm15
-    movdqa	%xmm15, %xmm2
-    pslld	$16, %xmm15
-    psrld	$16, %xmm2
-    por	%xmm2, %xmm15
+    b3_vec_rol_left_first %xmm15, %xmm2, 16, 16
     paddd	%xmm9, %xmm8
     pxor	%xmm8, %xmm4
-    movdqa	%xmm4, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm4
-    por	%xmm2, %xmm4
+    b3_vec_rol %xmm4, %xmm2, 12, 20
     paddd	%xmm7, %xmm10
     pxor	%xmm10, %xmm1
-    movdqa	%xmm1, %xmm2
-    pslld	$20, %xmm1
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm1
+    b3_vec_rol_left_first %xmm1, %xmm2, 12, 20
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm6, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm3
-    movdqa	%xmm3, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm3
-    por	%xmm2, %xmm3
+    b3_vec_rol %xmm3, %xmm2, 12, 20
     paddd	%xmm15, %xmm5
     pxor	%xmm5, %xmm0
-    movdqa	%xmm0, %xmm2
-    pslld	$20, %xmm0
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm0
+    b3_vec_rol_left_first %xmm0, %xmm2, 12, 20
     paddd	-32(%rsp), %xmm11
     paddd	%xmm4, %xmm11
     pxor	%xmm11, %xmm9
-    movdqa	%xmm9, %xmm2
-    psrld	$8, %xmm2
-    pslld	$24, %xmm9
-    por	%xmm2, %xmm9
+    b3_vec_rol %xmm9, %xmm2, 8, 24
     paddd	48(%rsp), %xmm14
     paddd	%xmm1, %xmm14
     pxor	%xmm14, %xmm7
-    movdqa	%xmm7, %xmm2
-    psrld	$8, %xmm2
-    pslld	$24, %xmm7
-    por	%xmm2, %xmm7
+    b3_vec_rol %xmm7, %xmm2, 8, 24
     paddd	64(%rsp), %xmm12
     paddd	%xmm3, %xmm12
     pxor	%xmm12, %xmm6
-    movdqa	%xmm6, %xmm2
-    psrld	$8, %xmm2
-    pslld	$24, %xmm6
-    por	%xmm2, %xmm6
+    b3_vec_rol %xmm6, %xmm2, 8, 24
     paddd	-112(%rsp), %xmm13
     paddd	%xmm0, %xmm13
     pxor	%xmm13, %xmm15
-    movdqa	%xmm15, %xmm2
-    pslld	$24, %xmm15
-    psrld	$8, %xmm2
-    por	%xmm2, %xmm15
+    b3_vec_rol_left_first %xmm15, %xmm2, 8, 24
     paddd	%xmm7, %xmm10
     pxor	%xmm10, %xmm1
-    movdqa	%xmm1, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm1
-    por	%xmm2, %xmm1
+    b3_vec_rol %xmm1, %xmm2, 7, 25
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm6, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm3
-    movdqa	%xmm3, %xmm2
-    pslld	$25, %xmm3
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm3
+    b3_vec_rol_left_first %xmm3, %xmm2, 7, 25
     paddd	-96(%rsp), %xmm11
     paddd	%xmm9, %xmm8
     pxor	%xmm8, %xmm4
-    movdqa	%xmm4, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm4
-    por	%xmm2, %xmm4
+    b3_vec_rol %xmm4, %xmm2, 7, 25
     paddd	80(%rsp), %xmm14
     paddd	-48(%rsp), %xmm12
     paddd	%xmm15, %xmm5
     pxor	%xmm5, %xmm0
-    movdqa	%xmm0, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm0
-    por	%xmm2, %xmm0
+    b3_vec_rol %xmm0, %xmm2, 7, 25
     paddd	96(%rsp), %xmm13
     paddd	%xmm0, %xmm11
     pxor	%xmm11, %xmm7
-    movdqa	%xmm7, %xmm2
-    psrld	$16, %xmm2
-    pslld	$16, %xmm7
-    por	%xmm2, %xmm7
+    b3_vec_rol %xmm7, %xmm2, 16, 16
     paddd	%xmm4, %xmm14
     pxor	%xmm14, %xmm6
-    movdqa	%xmm6, %xmm2
-    pslld	$16, %xmm6
-    psrld	$16, %xmm2
-    por	%xmm2, %xmm6
+    b3_vec_rol_left_first %xmm6, %xmm2, 16, 16
     paddd	%xmm1, %xmm12
     pxor	%xmm12, %xmm15
-    movdqa	%xmm15, %xmm2
-    psrld	$16, %xmm2
-    pslld	$16, %xmm15
-    por	%xmm2, %xmm15
+    b3_vec_rol %xmm15, %xmm2, 16, 16
     paddd	%xmm3, %xmm13
     pxor	%xmm13, %xmm9
-    movdqa	%xmm9, %xmm2
-    pslld	$16, %xmm9
-    psrld	$16, %xmm2
-    por	%xmm2, %xmm9
+    b3_vec_rol_left_first %xmm9, %xmm2, 16, 16
     paddd	%xmm15, %xmm8
     pxor	%xmm8, %xmm1
-    movdqa	%xmm1, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm1
-    por	%xmm2, %xmm1
+    b3_vec_rol %xmm1, %xmm2, 12, 20
     paddd	%xmm9, %xmm10
     movdqa	%xmm10, (%rsp)
     pxor	%xmm10, %xmm3
-    movdqa	%xmm3, %xmm2
-    pslld	$20, %xmm3
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm3
+    b3_vec_rol_left_first %xmm3, %xmm2, 12, 20
     paddd	112(%rsp), %xmm11
     paddd	%xmm6, %xmm5
     pxor	%xmm5, %xmm4
     movdqa	%xmm5, %xmm10
-    movdqa	%xmm4, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm4
-    por	%xmm2, %xmm4
+    b3_vec_rol %xmm4, %xmm2, 12, 20
     paddd	144(%rsp), %xmm14
     paddd	16(%rsp), %xmm12
     movdqa	-128(%rsp), %xmm5
     paddd	%xmm7, %xmm5
     pxor	%xmm5, %xmm0
-    movdqa	%xmm0, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm0
-    por	%xmm2, %xmm0
+    b3_vec_rol %xmm0, %xmm2, 12, 20
     paddd	64(%rsp), %xmm13
     paddd	%xmm0, %xmm11
     pxor	%xmm11, %xmm7
-    movdqa	%xmm7, %xmm2
-    psrld	$8, %xmm2
-    pslld	$24, %xmm7
-    por	%xmm2, %xmm7
+    b3_vec_rol %xmm7, %xmm2, 8, 24
     paddd	%xmm4, %xmm14
     pxor	%xmm14, %xmm6
-    movdqa	%xmm6, %xmm2
-    pslld	$24, %xmm6
-    psrld	$8, %xmm2
-    por	%xmm2, %xmm6
+    b3_vec_rol_left_first %xmm6, %xmm2, 8, 24
     paddd	%xmm1, %xmm12
     pxor	%xmm12, %xmm15
-    movdqa	%xmm15, %xmm2
-    psrld	$8, %xmm2
-    pslld	$24, %xmm15
-    por	%xmm2, %xmm15
+    b3_vec_rol %xmm15, %xmm2, 8, 24
     paddd	%xmm3, %xmm13
     pxor	%xmm13, %xmm9
-    movdqa	%xmm9, %xmm2
-    pslld	$24, %xmm9
-    psrld	$8, %xmm2
-    por	%xmm2, %xmm9
+    b3_vec_rol_left_first %xmm9, %xmm2, 8, 24
     paddd	%xmm15, %xmm8
     movdqa	%xmm8, 160(%rsp)
     pxor	%xmm8, %xmm1
-    movdqa	%xmm1, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm1
-    por	%xmm2, %xmm1
+    b3_vec_rol %xmm1, %xmm2, 7, 25
     movdqa	(%rsp), %xmm8
     paddd	%xmm9, %xmm8
     pxor	%xmm8, %xmm3
-    movdqa	%xmm3, %xmm2
-    pslld	$25, %xmm3
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm3
+    b3_vec_rol_left_first %xmm3, %xmm2, 7, 25
     paddd	32(%rsp), %xmm11
     paddd	%xmm6, %xmm10
     pxor	%xmm10, %xmm4
-    movdqa	%xmm4, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm4
-    por	%xmm2, %xmm4
+    b3_vec_rol %xmm4, %xmm2, 7, 25
     paddd	128(%rsp), %xmm14
     paddd	-32(%rsp), %xmm12
     paddd	%xmm7, %xmm5
     pxor	%xmm5, %xmm0
-    movdqa	%xmm0, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm0
-    por	%xmm2, %xmm0
+    b3_vec_rol %xmm0, %xmm2, 7, 25
     paddd	-112(%rsp), %xmm13
     paddd	%xmm4, %xmm11
     pxor	%xmm11, %xmm9
-    movdqa	%xmm9, %xmm2
-    psrld	$16, %xmm2
-    pslld	$16, %xmm9
-    por	%xmm2, %xmm9
+    b3_vec_rol %xmm9, %xmm2, 16, 16
     paddd	%xmm1, %xmm14
     pxor	%xmm14, %xmm7
-    movdqa	%xmm7, %xmm2
-    pslld	$16, %xmm7
-    psrld	$16, %xmm2
-    por	%xmm2, %xmm7
+    b3_vec_rol_left_first %xmm7, %xmm2, 16, 16
     paddd	%xmm3, %xmm12
     pxor	%xmm12, %xmm6
-    movdqa	%xmm6, %xmm2
-    psrld	$16, %xmm2
-    pslld	$16, %xmm6
-    por	%xmm2, %xmm6
+    b3_vec_rol %xmm6, %xmm2, 16, 16
     paddd	%xmm0, %xmm13
     pxor	%xmm13, %xmm15
-    movdqa	%xmm15, %xmm2
-    pslld	$16, %xmm15
-    psrld	$16, %xmm2
-    por	%xmm2, %xmm15
+    b3_vec_rol_left_first %xmm15, %xmm2, 16, 16
     movdqa	%xmm8, %xmm2
     paddd	%xmm7, %xmm2
     movdqa	%xmm2, (%rsp)
@@ -5728,18 +4862,9 @@ _RNvNtCs20BMoXMH99Z_6blake34sse25hash4:
     pxor	%xmm5, %xmm3
     paddd	48(%rsp), %xmm11
     pxor	%xmm8, %xmm4
-    movdqa	%xmm3, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm3
-    por	%xmm2, %xmm3
-    movdqa	%xmm1, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm1
-    por	%xmm2, %xmm1
-    movdqa	%xmm4, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm4
-    por	%xmm2, %xmm4
+    b3_vec_rol %xmm3, %xmm2, 12, 20
+    b3_vec_rol %xmm1, %xmm2, 12, 20
+    b3_vec_rol %xmm4, %xmm2, 12, 20
     paddd	-80(%rsp), %xmm14
     paddd	-16(%rsp), %xmm12
     movdqa	%xmm10, %xmm2
@@ -5762,23 +4887,14 @@ _RNvNtCs20BMoXMH99Z_6blake34sse25hash4:
     pxor	%xmm10, %xmm7
     pxor	%xmm8, %xmm6
     pxor	%xmm11, %xmm9
-    movdqa	%xmm7, %xmm11
-    psrld	$8, %xmm11
-    pslld	$24, %xmm7
-    por	%xmm11, %xmm7
-    movdqa	%xmm9, %xmm11
-    psrld	$8, %xmm11
-    pslld	$24, %xmm9
-    por	%xmm11, %xmm9
+    b3_vec_rol %xmm7, %xmm11, 8, 24
+    b3_vec_rol %xmm9, %xmm11, 8, 24
     movdqa	%xmm6, %xmm11
     psrld	$8, %xmm11
     pslld	$24, %xmm6
     pxor	%xmm5, %xmm15
     por	%xmm11, %xmm6
-    movdqa	%xmm15, %xmm11
-    pslld	$24, %xmm15
-    psrld	$8, %xmm11
-    por	%xmm11, %xmm15
+    b3_vec_rol_left_first %xmm15, %xmm11, 8, 24
     movdqa	(%rsp), %xmm11
     paddd	%xmm7, %xmm11
     movdqa	%xmm11, (%rsp)
@@ -5791,23 +4907,14 @@ _RNvNtCs20BMoXMH99Z_6blake34sse25hash4:
     pxor	%xmm11, %xmm1
     pxor	%xmm13, %xmm3
     pxor	%xmm12, %xmm4
-    movdqa	%xmm1, %xmm11
-    psrld	$7, %xmm11
-    pslld	$25, %xmm1
-    por	%xmm11, %xmm1
-    movdqa	%xmm4, %xmm11
-    psrld	$7, %xmm11
-    pslld	$25, %xmm4
-    por	%xmm11, %xmm4
+    b3_vec_rol %xmm1, %xmm11, 7, 25
+    b3_vec_rol %xmm4, %xmm11, 7, 25
     movdqa	%xmm3, %xmm11
     psrld	$7, %xmm11
     pslld	$25, %xmm3
     pxor	%xmm2, %xmm0
     por	%xmm11, %xmm3
-    movdqa	%xmm0, %xmm11
-    pslld	$25, %xmm0
-    psrld	$7, %xmm11
-    por	%xmm11, %xmm0
+    b3_vec_rol_left_first %xmm0, %xmm11, 7, 25
     movdqa	%xmm13, %xmm11
     pxor	-96(%rsp), %xmm11
     movdqa	%xmm2, %xmm14
@@ -6369,10 +5476,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     paddd	.LCPI15_1(%rip), %xmm5
     movdqa	%xmm5, -128(%rsp)
     pxor	%xmm5, %xmm0
-    movdqa	%xmm0, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm0
-    por	%xmm2, %xmm0
+    b3_vec_rol %xmm0, %xmm2, 12, 20
     movdqa	(%rsp), %xmm5
     movdqa	%xmm5, %xmm2
     movdqa	240(%rsp), %xmm7
@@ -6387,10 +5491,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     paddd	.LCPI15_2(%rip), %xmm2
     movdqa	%xmm2, -96(%rsp)
     pxor	%xmm2, %xmm4
-    movdqa	%xmm4, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm4
-    por	%xmm2, %xmm4
+    b3_vec_rol %xmm4, %xmm2, 12, 20
     paddd	%xmm1, %xmm15
     paddd	-32(%rsp), %xmm15
     movdqa	%xmm15, %xmm9
@@ -6399,18 +5500,12 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     movdqa	%xmm9, %xmm13
     paddd	.LCPI15_4(%rip), %xmm13
     pxor	%xmm13, %xmm1
-    movdqa	%xmm1, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm1
-    por	%xmm2, %xmm1
+    b3_vec_rol %xmm1, %xmm2, 12, 20
     movdqa	%xmm10, %xmm2
     paddd	.LCPI15_5(%rip), %xmm2
     movdqa	%xmm2, -80(%rsp)
     pxor	%xmm2, %xmm3
-    movdqa	%xmm3, %xmm2
-    pslld	$20, %xmm3
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm3
+    b3_vec_rol_left_first %xmm3, %xmm2, 12, 20
     movdqa	-48(%rsp), %xmm2
     punpckhqdq	192(%rsp), %xmm2
     movdqa	%xmm2, -48(%rsp)
@@ -6439,18 +5534,12 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     paddd	%xmm12, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm0
-    por	%xmm2, %xmm0
+    b3_vec_rol %xmm0, %xmm2, 7, 25
     movdqa	-96(%rsp), %xmm2
     paddd	%xmm11, %xmm2
     movdqa	%xmm2, -96(%rsp)
     pxor	%xmm2, %xmm4
-    movdqa	%xmm4, %xmm2
-    pslld	$25, %xmm4
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm4
+    b3_vec_rol_left_first %xmm4, %xmm2, 7, 25
     paddd	16(%rsp), %xmm15
     paddd	%xmm1, %xmm15
     pxor	%xmm15, %xmm9
@@ -6458,17 +5547,11 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     movdqa	%xmm13, %xmm7
     paddd	%xmm9, %xmm7
     pxor	%xmm7, %xmm1
-    movdqa	%xmm1, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm1
-    por	%xmm2, %xmm1
+    b3_vec_rol %xmm1, %xmm2, 7, 25
     movdqa	-80(%rsp), %xmm5
     paddd	%xmm10, %xmm5
     pxor	%xmm5, %xmm3
-    movdqa	%xmm3, %xmm2
-    pslld	$25, %xmm3
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm3
+    b3_vec_rol_left_first %xmm3, %xmm2, 7, 25
     paddd	80(%rsp), %xmm14
     paddd	%xmm4, %xmm14
     movdqa	%xmm14, %xmm2
@@ -6496,32 +5579,20 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pxor	%xmm2, %xmm9
     paddd	%xmm10, %xmm7
     pxor	%xmm7, %xmm4
-    movdqa	%xmm4, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm4
-    por	%xmm2, %xmm4
+    b3_vec_rol %xmm4, %xmm2, 12, 20
     paddd	%xmm12, %xmm5
     movdqa	%xmm5, -80(%rsp)
     pxor	%xmm5, %xmm1
-    movdqa	%xmm1, %xmm2
-    pslld	$20, %xmm1
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm1
+    b3_vec_rol_left_first %xmm1, %xmm2, 12, 20
     movdqa	-128(%rsp), %xmm13
     paddd	%xmm11, %xmm13
     pxor	%xmm13, %xmm3
-    movdqa	%xmm3, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm3
-    por	%xmm2, %xmm3
+    b3_vec_rol %xmm3, %xmm2, 12, 20
     movdqa	-96(%rsp), %xmm2
     paddd	%xmm9, %xmm2
     movdqa	%xmm2, -96(%rsp)
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm2
-    pslld	$20, %xmm0
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm0
+    b3_vec_rol_left_first %xmm0, %xmm2, 12, 20
     paddd	48(%rsp), %xmm14
     paddd	%xmm4, %xmm14
     movdqa	%xmm14, %xmm2
@@ -6550,32 +5621,20 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     paddd	%xmm10, %xmm7
     movdqa	%xmm7, -112(%rsp)
     pxor	%xmm7, %xmm4
-    movdqa	%xmm4, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm4
-    por	%xmm2, %xmm4
+    b3_vec_rol %xmm4, %xmm2, 7, 25
     movdqa	-80(%rsp), %xmm2
     paddd	%xmm12, %xmm2
     movdqa	%xmm2, -80(%rsp)
     pxor	%xmm2, %xmm1
-    movdqa	%xmm1, %xmm2
-    pslld	$25, %xmm1
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm1
+    b3_vec_rol_left_first %xmm1, %xmm2, 7, 25
     movdqa	%xmm13, %xmm7
     paddd	%xmm11, %xmm7
     pxor	%xmm7, %xmm3
-    movdqa	%xmm3, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm3
-    por	%xmm2, %xmm3
+    b3_vec_rol %xmm3, %xmm2, 7, 25
     movdqa	-96(%rsp), %xmm5
     paddd	%xmm9, %xmm5
     pxor	%xmm5, %xmm0
-    movdqa	%xmm0, %xmm2
-    pslld	$25, %xmm0
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm0
+    b3_vec_rol_left_first %xmm0, %xmm2, 7, 25
     paddd	144(%rsp), %xmm14
     paddd	%xmm0, %xmm14
     movdqa	%xmm14, %xmm2
@@ -6604,32 +5663,20 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     paddd	%xmm12, %xmm7
     movdqa	%xmm7, -128(%rsp)
     pxor	%xmm7, %xmm0
-    movdqa	%xmm0, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm0
-    por	%xmm2, %xmm0
+    b3_vec_rol %xmm0, %xmm2, 12, 20
     movdqa	%xmm5, %xmm2
     paddd	%xmm11, %xmm2
     movdqa	%xmm2, -96(%rsp)
     pxor	%xmm2, %xmm4
-    movdqa	%xmm4, %xmm2
-    pslld	$20, %xmm4
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm4
+    b3_vec_rol_left_first %xmm4, %xmm2, 12, 20
     movdqa	-112(%rsp), %xmm13
     paddd	%xmm9, %xmm13
     pxor	%xmm13, %xmm1
-    movdqa	%xmm1, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm1
-    por	%xmm2, %xmm1
+    b3_vec_rol %xmm1, %xmm2, 12, 20
     movdqa	-80(%rsp), %xmm7
     paddd	%xmm10, %xmm7
     pxor	%xmm7, %xmm3
-    movdqa	%xmm3, %xmm2
-    pslld	$20, %xmm3
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm3
+    b3_vec_rol_left_first %xmm3, %xmm2, 12, 20
     paddd	160(%rsp), %xmm14
     paddd	%xmm0, %xmm14
     movdqa	%xmm14, %xmm2
@@ -6659,30 +5706,18 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     paddd	%xmm12, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm0
-    por	%xmm2, %xmm0
+    b3_vec_rol %xmm0, %xmm2, 7, 25
     movdqa	-96(%rsp), %xmm2
     paddd	%xmm11, %xmm2
     movdqa	%xmm2, -96(%rsp)
     pxor	%xmm2, %xmm4
-    movdqa	%xmm4, %xmm2
-    pslld	$25, %xmm4
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm4
+    b3_vec_rol_left_first %xmm4, %xmm2, 7, 25
     paddd	%xmm9, %xmm13
     pxor	%xmm13, %xmm1
-    movdqa	%xmm1, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm1
-    por	%xmm2, %xmm1
+    b3_vec_rol %xmm1, %xmm2, 7, 25
     paddd	%xmm10, %xmm7
     pxor	%xmm7, %xmm3
-    movdqa	%xmm3, %xmm2
-    pslld	$25, %xmm3
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm3
+    b3_vec_rol_left_first %xmm3, %xmm2, 7, 25
     paddd	-48(%rsp), %xmm14
     paddd	%xmm4, %xmm14
     movdqa	%xmm14, %xmm2
@@ -6710,32 +5745,20 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pxor	%xmm2, %xmm9
     paddd	%xmm10, %xmm13
     pxor	%xmm13, %xmm4
-    movdqa	%xmm4, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm4
-    por	%xmm2, %xmm4
+    b3_vec_rol %xmm4, %xmm2, 12, 20
     paddd	%xmm12, %xmm7
     pxor	%xmm7, %xmm1
-    movdqa	%xmm1, %xmm2
-    pslld	$20, %xmm1
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm1
+    b3_vec_rol_left_first %xmm1, %xmm2, 12, 20
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm11, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm3
-    movdqa	%xmm3, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm3
-    por	%xmm2, %xmm3
+    b3_vec_rol %xmm3, %xmm2, 12, 20
     movdqa	-96(%rsp), %xmm2
     paddd	%xmm9, %xmm2
     movdqa	%xmm2, -96(%rsp)
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm2
-    pslld	$20, %xmm0
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm0
+    b3_vec_rol_left_first %xmm0, %xmm2, 12, 20
     paddd	-64(%rsp), %xmm14
     paddd	%xmm4, %xmm14
     movdqa	%xmm14, %xmm2
@@ -6764,31 +5787,19 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     paddd	%xmm10, %xmm13
     movdqa	%xmm13, -112(%rsp)
     pxor	%xmm13, %xmm4
-    movdqa	%xmm4, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm4
-    por	%xmm2, %xmm4
+    b3_vec_rol %xmm4, %xmm2, 7, 25
     paddd	%xmm12, %xmm7
     pxor	%xmm7, %xmm1
-    movdqa	%xmm1, %xmm2
-    pslld	$25, %xmm1
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm1
+    b3_vec_rol_left_first %xmm1, %xmm2, 7, 25
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm11, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm3
-    movdqa	%xmm3, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm3
-    por	%xmm2, %xmm3
+    b3_vec_rol %xmm3, %xmm2, 7, 25
     movdqa	-96(%rsp), %xmm13
     paddd	%xmm9, %xmm13
     pxor	%xmm13, %xmm0
-    movdqa	%xmm0, %xmm2
-    pslld	$25, %xmm0
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm0
+    b3_vec_rol_left_first %xmm0, %xmm2, 7, 25
     paddd	(%rsp), %xmm14
     paddd	%xmm0, %xmm14
     movdqa	%xmm14, %xmm2
@@ -6818,30 +5829,18 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     paddd	%xmm12, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm0
-    por	%xmm2, %xmm0
+    b3_vec_rol %xmm0, %xmm2, 12, 20
     paddd	%xmm11, %xmm13
     pxor	%xmm13, %xmm4
-    movdqa	%xmm4, %xmm2
-    pslld	$20, %xmm4
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm4
+    b3_vec_rol_left_first %xmm4, %xmm2, 12, 20
     movdqa	-112(%rsp), %xmm2
     paddd	%xmm9, %xmm2
     movdqa	%xmm2, -112(%rsp)
     pxor	%xmm2, %xmm1
-    movdqa	%xmm1, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm1
-    por	%xmm2, %xmm1
+    b3_vec_rol %xmm1, %xmm2, 12, 20
     paddd	%xmm10, %xmm7
     pxor	%xmm7, %xmm3
-    movdqa	%xmm3, %xmm2
-    pslld	$20, %xmm3
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm3
+    b3_vec_rol_left_first %xmm3, %xmm2, 12, 20
     paddd	-32(%rsp), %xmm14
     paddd	%xmm0, %xmm14
     movdqa	%xmm14, %xmm2
@@ -6871,30 +5870,18 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     paddd	%xmm12, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm0
-    por	%xmm2, %xmm0
+    b3_vec_rol %xmm0, %xmm2, 7, 25
     paddd	%xmm11, %xmm13
     pxor	%xmm13, %xmm4
-    movdqa	%xmm4, %xmm2
-    pslld	$25, %xmm4
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm4
+    b3_vec_rol_left_first %xmm4, %xmm2, 7, 25
     movdqa	-112(%rsp), %xmm2
     paddd	%xmm9, %xmm2
     movdqa	%xmm2, -112(%rsp)
     pxor	%xmm2, %xmm1
-    movdqa	%xmm1, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm1
-    por	%xmm2, %xmm1
+    b3_vec_rol %xmm1, %xmm2, 7, 25
     paddd	%xmm10, %xmm7
     pxor	%xmm7, %xmm3
-    movdqa	%xmm3, %xmm2
-    pslld	$25, %xmm3
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm3
+    b3_vec_rol_left_first %xmm3, %xmm2, 7, 25
     paddd	160(%rsp), %xmm14
     paddd	%xmm4, %xmm14
     movdqa	%xmm14, %xmm2
@@ -6924,30 +5911,18 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     paddd	%xmm10, %xmm2
     movdqa	%xmm2, -112(%rsp)
     pxor	%xmm2, %xmm4
-    movdqa	%xmm4, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm4
-    por	%xmm2, %xmm4
+    b3_vec_rol %xmm4, %xmm2, 12, 20
     paddd	%xmm12, %xmm7
     pxor	%xmm7, %xmm1
-    movdqa	%xmm1, %xmm2
-    pslld	$20, %xmm1
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm1
+    b3_vec_rol_left_first %xmm1, %xmm2, 12, 20
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm11, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm3
-    movdqa	%xmm3, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm3
-    por	%xmm2, %xmm3
+    b3_vec_rol %xmm3, %xmm2, 12, 20
     paddd	%xmm9, %xmm13
     pxor	%xmm13, %xmm0
-    movdqa	%xmm0, %xmm2
-    pslld	$20, %xmm0
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm0
+    b3_vec_rol_left_first %xmm0, %xmm2, 12, 20
     paddd	16(%rsp), %xmm14
     paddd	%xmm4, %xmm14
     movdqa	%xmm14, %xmm2
@@ -6977,30 +5952,18 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     paddd	%xmm10, %xmm2
     movdqa	%xmm2, -112(%rsp)
     pxor	%xmm2, %xmm4
-    movdqa	%xmm4, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm4
-    por	%xmm2, %xmm4
+    b3_vec_rol %xmm4, %xmm2, 7, 25
     paddd	%xmm12, %xmm7
     pxor	%xmm7, %xmm1
-    movdqa	%xmm1, %xmm2
-    pslld	$25, %xmm1
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm1
+    b3_vec_rol_left_first %xmm1, %xmm2, 7, 25
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm11, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm3
-    movdqa	%xmm3, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm3
-    por	%xmm2, %xmm3
+    b3_vec_rol %xmm3, %xmm2, 7, 25
     paddd	%xmm9, %xmm13
     pxor	%xmm13, %xmm0
-    movdqa	%xmm0, %xmm2
-    pslld	$25, %xmm0
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm0
+    b3_vec_rol_left_first %xmm0, %xmm2, 7, 25
     paddd	128(%rsp), %xmm14
     paddd	%xmm0, %xmm14
     movdqa	%xmm14, %xmm2
@@ -7030,30 +5993,18 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     paddd	%xmm12, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm0
-    por	%xmm2, %xmm0
+    b3_vec_rol %xmm0, %xmm2, 12, 20
     paddd	%xmm11, %xmm13
     pxor	%xmm13, %xmm4
-    movdqa	%xmm4, %xmm2
-    pslld	$20, %xmm4
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm4
+    b3_vec_rol_left_first %xmm4, %xmm2, 12, 20
     movdqa	-112(%rsp), %xmm2
     paddd	%xmm9, %xmm2
     movdqa	%xmm2, -112(%rsp)
     pxor	%xmm2, %xmm1
-    movdqa	%xmm1, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm1
-    por	%xmm2, %xmm1
+    b3_vec_rol %xmm1, %xmm2, 12, 20
     paddd	%xmm10, %xmm7
     pxor	%xmm7, %xmm3
-    movdqa	%xmm3, %xmm2
-    pslld	$20, %xmm3
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm3
+    b3_vec_rol_left_first %xmm3, %xmm2, 12, 20
     paddd	96(%rsp), %xmm14
     paddd	%xmm0, %xmm14
     movdqa	%xmm14, %xmm2
@@ -7083,30 +6034,18 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     paddd	%xmm12, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm0
-    por	%xmm2, %xmm0
+    b3_vec_rol %xmm0, %xmm2, 7, 25
     paddd	%xmm11, %xmm13
     pxor	%xmm13, %xmm4
-    movdqa	%xmm4, %xmm2
-    pslld	$25, %xmm4
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm4
+    b3_vec_rol_left_first %xmm4, %xmm2, 7, 25
     movdqa	-112(%rsp), %xmm2
     paddd	%xmm9, %xmm2
     movdqa	%xmm2, -112(%rsp)
     pxor	%xmm2, %xmm1
-    movdqa	%xmm1, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm1
-    por	%xmm2, %xmm1
+    b3_vec_rol %xmm1, %xmm2, 7, 25
     paddd	%xmm10, %xmm7
     pxor	%xmm7, %xmm3
-    movdqa	%xmm3, %xmm2
-    pslld	$25, %xmm3
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm3
+    b3_vec_rol_left_first %xmm3, %xmm2, 7, 25
     paddd	-32(%rsp), %xmm14
     paddd	%xmm4, %xmm14
     movdqa	%xmm14, %xmm2
@@ -7136,30 +6075,18 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     paddd	%xmm10, %xmm2
     movdqa	%xmm2, -112(%rsp)
     pxor	%xmm2, %xmm4
-    movdqa	%xmm4, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm4
-    por	%xmm2, %xmm4
+    b3_vec_rol %xmm4, %xmm2, 12, 20
     paddd	%xmm12, %xmm7
     pxor	%xmm7, %xmm1
-    movdqa	%xmm1, %xmm2
-    pslld	$20, %xmm1
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm1
+    b3_vec_rol_left_first %xmm1, %xmm2, 12, 20
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm11, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm3
-    movdqa	%xmm3, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm3
-    por	%xmm2, %xmm3
+    b3_vec_rol %xmm3, %xmm2, 12, 20
     paddd	%xmm9, %xmm13
     pxor	%xmm13, %xmm0
-    movdqa	%xmm0, %xmm2
-    pslld	$20, %xmm0
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm0
+    b3_vec_rol_left_first %xmm0, %xmm2, 12, 20
     paddd	176(%rsp), %xmm14
     paddd	%xmm4, %xmm14
     movdqa	%xmm14, %xmm2
@@ -7189,30 +6116,18 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     paddd	%xmm10, %xmm2
     movdqa	%xmm2, -112(%rsp)
     pxor	%xmm2, %xmm4
-    movdqa	%xmm4, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm4
-    por	%xmm2, %xmm4
+    b3_vec_rol %xmm4, %xmm2, 7, 25
     paddd	%xmm12, %xmm7
     pxor	%xmm7, %xmm1
-    movdqa	%xmm1, %xmm2
-    pslld	$25, %xmm1
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm1
+    b3_vec_rol_left_first %xmm1, %xmm2, 7, 25
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm11, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm3
-    movdqa	%xmm3, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm3
-    por	%xmm2, %xmm3
+    b3_vec_rol %xmm3, %xmm2, 7, 25
     paddd	%xmm9, %xmm13
     pxor	%xmm13, %xmm0
-    movdqa	%xmm0, %xmm2
-    pslld	$25, %xmm0
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm0
+    b3_vec_rol_left_first %xmm0, %xmm2, 7, 25
     paddd	112(%rsp), %xmm14
     paddd	%xmm0, %xmm14
     movdqa	%xmm14, %xmm2
@@ -7242,30 +6157,18 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     paddd	%xmm12, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm0
-    por	%xmm2, %xmm0
+    b3_vec_rol %xmm0, %xmm2, 12, 20
     paddd	%xmm11, %xmm13
     pxor	%xmm13, %xmm4
-    movdqa	%xmm4, %xmm2
-    pslld	$20, %xmm4
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm4
+    b3_vec_rol_left_first %xmm4, %xmm2, 12, 20
     movdqa	-112(%rsp), %xmm2
     paddd	%xmm9, %xmm2
     movdqa	%xmm2, -112(%rsp)
     pxor	%xmm2, %xmm1
-    movdqa	%xmm1, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm1
-    por	%xmm2, %xmm1
+    b3_vec_rol %xmm1, %xmm2, 12, 20
     paddd	%xmm10, %xmm7
     pxor	%xmm7, %xmm3
-    movdqa	%xmm3, %xmm2
-    pslld	$20, %xmm3
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm3
+    b3_vec_rol_left_first %xmm3, %xmm2, 12, 20
     paddd	-16(%rsp), %xmm14
     paddd	%xmm0, %xmm14
     movdqa	%xmm14, %xmm2
@@ -7295,30 +6198,18 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     paddd	%xmm12, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm0
-    por	%xmm2, %xmm0
+    b3_vec_rol %xmm0, %xmm2, 7, 25
     paddd	%xmm11, %xmm13
     pxor	%xmm13, %xmm4
-    movdqa	%xmm4, %xmm2
-    pslld	$25, %xmm4
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm4
+    b3_vec_rol_left_first %xmm4, %xmm2, 7, 25
     movdqa	-112(%rsp), %xmm2
     paddd	%xmm9, %xmm2
     movdqa	%xmm2, -112(%rsp)
     pxor	%xmm2, %xmm1
-    movdqa	%xmm1, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm1
-    por	%xmm2, %xmm1
+    b3_vec_rol %xmm1, %xmm2, 7, 25
     paddd	%xmm10, %xmm7
     pxor	%xmm7, %xmm3
-    movdqa	%xmm3, %xmm2
-    pslld	$25, %xmm3
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm3
+    b3_vec_rol_left_first %xmm3, %xmm2, 7, 25
     paddd	96(%rsp), %xmm14
     paddd	%xmm4, %xmm14
     movdqa	%xmm14, %xmm2
@@ -7348,30 +6239,18 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     paddd	%xmm10, %xmm2
     movdqa	%xmm2, -112(%rsp)
     pxor	%xmm2, %xmm4
-    movdqa	%xmm4, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm4
-    por	%xmm2, %xmm4
+    b3_vec_rol %xmm4, %xmm2, 12, 20
     paddd	%xmm12, %xmm7
     pxor	%xmm7, %xmm1
-    movdqa	%xmm1, %xmm2
-    pslld	$20, %xmm1
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm1
+    b3_vec_rol_left_first %xmm1, %xmm2, 12, 20
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm11, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm3
-    movdqa	%xmm3, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm3
-    por	%xmm2, %xmm3
+    b3_vec_rol %xmm3, %xmm2, 12, 20
     paddd	%xmm9, %xmm13
     pxor	%xmm13, %xmm0
-    movdqa	%xmm0, %xmm2
-    pslld	$20, %xmm0
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm0
+    b3_vec_rol_left_first %xmm0, %xmm2, 12, 20
     paddd	144(%rsp), %xmm14
     paddd	%xmm4, %xmm14
     movdqa	%xmm14, %xmm2
@@ -7401,30 +6280,18 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     paddd	%xmm10, %xmm2
     movdqa	%xmm2, -112(%rsp)
     pxor	%xmm2, %xmm4
-    movdqa	%xmm4, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm4
-    por	%xmm2, %xmm4
+    b3_vec_rol %xmm4, %xmm2, 7, 25
     paddd	%xmm12, %xmm7
     pxor	%xmm7, %xmm1
-    movdqa	%xmm1, %xmm2
-    pslld	$25, %xmm1
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm1
+    b3_vec_rol_left_first %xmm1, %xmm2, 7, 25
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm11, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm3
-    movdqa	%xmm3, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm3
-    por	%xmm2, %xmm3
+    b3_vec_rol %xmm3, %xmm2, 7, 25
     paddd	%xmm9, %xmm13
     pxor	%xmm13, %xmm0
-    movdqa	%xmm0, %xmm2
-    pslld	$25, %xmm0
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm0
+    b3_vec_rol_left_first %xmm0, %xmm2, 7, 25
     paddd	48(%rsp), %xmm14
     paddd	%xmm0, %xmm14
     movdqa	%xmm14, %xmm2
@@ -7454,30 +6321,18 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     paddd	%xmm12, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm0
-    por	%xmm2, %xmm0
+    b3_vec_rol %xmm0, %xmm2, 12, 20
     paddd	%xmm11, %xmm13
     pxor	%xmm13, %xmm4
-    movdqa	%xmm4, %xmm2
-    pslld	$20, %xmm4
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm4
+    b3_vec_rol_left_first %xmm4, %xmm2, 12, 20
     movdqa	-112(%rsp), %xmm2
     paddd	%xmm9, %xmm2
     movdqa	%xmm2, -112(%rsp)
     pxor	%xmm2, %xmm1
-    movdqa	%xmm1, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm1
-    por	%xmm2, %xmm1
+    b3_vec_rol %xmm1, %xmm2, 12, 20
     paddd	%xmm10, %xmm7
     pxor	%xmm7, %xmm3
-    movdqa	%xmm3, %xmm2
-    pslld	$20, %xmm3
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm3
+    b3_vec_rol_left_first %xmm3, %xmm2, 12, 20
     paddd	64(%rsp), %xmm14
     paddd	%xmm0, %xmm14
     movdqa	%xmm14, %xmm2
@@ -7507,30 +6362,18 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     paddd	%xmm12, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm0
-    por	%xmm2, %xmm0
+    b3_vec_rol %xmm0, %xmm2, 7, 25
     paddd	%xmm11, %xmm13
     movdqa	%xmm13, -96(%rsp)
     pxor	%xmm13, %xmm4
-    movdqa	%xmm4, %xmm2
-    pslld	$25, %xmm4
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm4
+    b3_vec_rol_left_first %xmm4, %xmm2, 7, 25
     movdqa	-112(%rsp), %xmm13
     paddd	%xmm9, %xmm13
     pxor	%xmm13, %xmm1
-    movdqa	%xmm1, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm1
-    por	%xmm2, %xmm1
+    b3_vec_rol %xmm1, %xmm2, 7, 25
     paddd	%xmm10, %xmm7
     pxor	%xmm7, %xmm3
-    movdqa	%xmm3, %xmm2
-    pslld	$25, %xmm3
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm3
+    b3_vec_rol_left_first %xmm3, %xmm2, 7, 25
     paddd	-16(%rsp), %xmm14
     paddd	%xmm4, %xmm14
     movdqa	%xmm14, %xmm2
@@ -7558,32 +6401,20 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pxor	%xmm2, %xmm9
     paddd	%xmm10, %xmm13
     pxor	%xmm13, %xmm4
-    movdqa	%xmm4, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm4
-    por	%xmm2, %xmm4
+    b3_vec_rol %xmm4, %xmm2, 12, 20
     paddd	%xmm12, %xmm7
     movdqa	%xmm7, -80(%rsp)
     pxor	%xmm7, %xmm1
-    movdqa	%xmm1, %xmm2
-    pslld	$20, %xmm1
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm1
+    b3_vec_rol_left_first %xmm1, %xmm2, 12, 20
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm11, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm3
-    movdqa	%xmm3, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm3
-    por	%xmm2, %xmm3
+    b3_vec_rol %xmm3, %xmm2, 12, 20
     movdqa	-96(%rsp), %xmm5
     paddd	%xmm9, %xmm5
     pxor	%xmm5, %xmm0
-    movdqa	%xmm0, %xmm2
-    pslld	$20, %xmm0
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm0
+    b3_vec_rol_left_first %xmm0, %xmm2, 12, 20
     paddd	(%rsp), %xmm14
     paddd	%xmm4, %xmm14
     movdqa	%xmm14, %xmm2
@@ -7612,36 +6443,24 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     paddd	%xmm10, %xmm13
     movdqa	%xmm13, -112(%rsp)
     pxor	%xmm13, %xmm4
-    movdqa	%xmm4, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm4
-    por	%xmm2, %xmm4
+    b3_vec_rol %xmm4, %xmm2, 7, 25
     movdqa	-80(%rsp), %xmm2
     paddd	%xmm12, %xmm2
     movdqa	%xmm2, -80(%rsp)
     pxor	%xmm2, %xmm1
-    movdqa	%xmm1, %xmm2
-    pslld	$25, %xmm1
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm1
+    b3_vec_rol_left_first %xmm1, %xmm2, 7, 25
     paddd	-64(%rsp), %xmm14
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm11, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm3
-    movdqa	%xmm3, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm3
-    por	%xmm2, %xmm3
+    b3_vec_rol %xmm3, %xmm2, 7, 25
     paddd	16(%rsp), %xmm6
     paddd	-48(%rsp), %xmm15
     movdqa	%xmm5, %xmm13
     paddd	%xmm9, %xmm13
     pxor	%xmm13, %xmm0
-    movdqa	%xmm0, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm0
-    por	%xmm2, %xmm0
+    b3_vec_rol %xmm0, %xmm2, 7, 25
     paddd	80(%rsp), %xmm8
     paddd	%xmm4, %xmm6
     movdqa	%xmm6, %xmm2
@@ -7668,35 +6487,23 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     paddd	%xmm11, %xmm13
     movdqa	%xmm13, -96(%rsp)
     pxor	%xmm13, %xmm4
-    movdqa	%xmm4, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm4
-    por	%xmm2, %xmm4
+    b3_vec_rol %xmm4, %xmm2, 12, 20
     movdqa	-112(%rsp), %xmm13
     paddd	%xmm9, %xmm13
     pxor	%xmm13, %xmm1
-    movdqa	%xmm1, %xmm2
-    pslld	$20, %xmm1
-    psrld	$12, %xmm2
-    por	%xmm2, %xmm1
+    b3_vec_rol_left_first %xmm1, %xmm2, 12, 20
     paddd	32(%rsp), %xmm14
     movdqa	-80(%rsp), %xmm12
     paddd	%xmm10, %xmm12
     pxor	%xmm12, %xmm3
-    movdqa	%xmm3, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm3
-    por	%xmm2, %xmm3
+    b3_vec_rol %xmm3, %xmm2, 12, 20
     paddd	176(%rsp), %xmm6
     paddd	48(%rsp), %xmm15
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm5, %xmm2
     movdqa	%xmm2, -128(%rsp)
     pxor	%xmm2, %xmm0
-    movdqa	%xmm0, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm0
-    por	%xmm2, %xmm0
+    b3_vec_rol %xmm0, %xmm2, 12, 20
     paddd	160(%rsp), %xmm8
     paddd	%xmm4, %xmm6
     movdqa	%xmm6, %xmm2
@@ -7723,34 +6530,22 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     paddd	%xmm11, %xmm2
     movdqa	%xmm2, -96(%rsp)
     pxor	%xmm2, %xmm4
-    movdqa	%xmm4, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm4
-    por	%xmm2, %xmm4
+    b3_vec_rol %xmm4, %xmm2, 7, 25
     movdqa	%xmm13, %xmm2
     paddd	%xmm9, %xmm2
     movdqa	%xmm2, -112(%rsp)
     pxor	%xmm2, %xmm1
-    movdqa	%xmm1, %xmm2
-    pslld	$25, %xmm1
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm1
+    b3_vec_rol_left_first %xmm1, %xmm2, 7, 25
     paddd	64(%rsp), %xmm14
     paddd	%xmm10, %xmm12
     pxor	%xmm12, %xmm3
-    movdqa	%xmm3, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm3
-    por	%xmm2, %xmm3
+    b3_vec_rol %xmm3, %xmm2, 7, 25
     paddd	144(%rsp), %xmm6
     paddd	(%rsp), %xmm15
     movdqa	-128(%rsp), %xmm13
     paddd	%xmm5, %xmm13
     pxor	%xmm13, %xmm0
-    movdqa	%xmm0, %xmm2
-    psrld	$7, %xmm2
-    pslld	$25, %xmm0
-    por	%xmm2, %xmm0
+    b3_vec_rol %xmm0, %xmm2, 7, 25
     paddd	96(%rsp), %xmm8
     paddd	%xmm4, %xmm14
     movdqa	%xmm14, %xmm2
@@ -7789,22 +6584,10 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pxor	%xmm13, %xmm3
     paddd	-32(%rsp), %xmm15
     pxor	%xmm2, %xmm0
-    movdqa	%xmm1, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm1
-    por	%xmm2, %xmm1
-    movdqa	%xmm4, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm4
-    por	%xmm2, %xmm4
-    movdqa	%xmm3, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm3
-    por	%xmm2, %xmm3
-    movdqa	%xmm0, %xmm2
-    psrld	$12, %xmm2
-    pslld	$20, %xmm0
-    por	%xmm2, %xmm0
+    b3_vec_rol %xmm1, %xmm2, 12, 20
+    b3_vec_rol %xmm4, %xmm2, 12, 20
+    b3_vec_rol %xmm3, %xmm2, 12, 20
+    b3_vec_rol %xmm0, %xmm2, 12, 20
     paddd	-16(%rsp), %xmm8
     movdqa	%xmm14, %xmm2
     movdqa	%xmm15, %xmm12
@@ -7844,22 +6627,10 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pxor	%xmm15, %xmm4
     pxor	%xmm13, %xmm1
     pxor	%xmm8, %xmm0
-    movdqa	%xmm4, %xmm2
-    pslld	$25, %xmm4
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm4
-    movdqa	%xmm1, %xmm2
-    pslld	$25, %xmm1
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm1
-    movdqa	%xmm3, %xmm2
-    pslld	$25, %xmm3
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm3
-    movdqa	%xmm0, %xmm2
-    pslld	$25, %xmm0
-    psrld	$7, %xmm2
-    por	%xmm2, %xmm0
+    b3_vec_rol_left_first %xmm4, %xmm2, 7, 25
+    b3_vec_rol_left_first %xmm1, %xmm2, 7, 25
+    b3_vec_rol_left_first %xmm3, %xmm2, 7, 25
+    b3_vec_rol_left_first %xmm0, %xmm2, 7, 25
     pxor	%xmm12, %xmm15
     movdqa	%xmm13, %xmm8
     pxor	%xmm7, %xmm8
@@ -10584,34 +9355,22 @@ _RNvMNtCs20BMoXMH99Z_6blake38platformNtB2_8Platform12compress_xof:
     paddd	%xmm4, %xmm1
     paddd	%xmm11, %xmm1
     pxor	%xmm1, %xmm0
-    movdqa	%xmm0, %xmm2
-    psrld	$16, %xmm2
-    pslld	$16, %xmm0
-    por	%xmm2, %xmm0
+    b3_vec_rol %xmm0, %xmm2, 16, 16
     movdqa	.LCPI20_0(%rip), %xmm4
     paddd	%xmm0, %xmm4
     movdqa	%xmm4, %xmm2
     pxor	%xmm5, %xmm2
-    movdqa	%xmm2, %xmm5
-    psrld	$12, %xmm5
-    pslld	$20, %xmm2
-    por	%xmm5, %xmm2
+    b3_vec_rol %xmm2, %xmm5, 12, 20
     movaps	%xmm7, %xmm9
     shufps	$221, %xmm6, %xmm9
     movaps	%xmm6, -64(%rsp)
     paddd	%xmm9, %xmm1
     paddd	%xmm2, %xmm1
     pxor	%xmm1, %xmm0
-    movdqa	%xmm0, %xmm5
-    psrld	$8, %xmm5
-    pslld	$24, %xmm0
-    por	%xmm5, %xmm0
+    b3_vec_rol %xmm0, %xmm5, 8, 24
     paddd	%xmm0, %xmm4
     pxor	%xmm4, %xmm2
-    movdqa	%xmm2, %xmm5
-    psrld	$7, %xmm5
-    pslld	$25, %xmm2
-    por	%xmm5, %xmm2
+    b3_vec_rol %xmm2, %xmm5, 7, 25
     pshufd	$78, %xmm0, %xmm0
     pshufd	$57, %xmm4, %xmm4
     movaps	%xmm3, %xmm13
@@ -10620,32 +9379,20 @@ _RNvMNtCs20BMoXMH99Z_6blake38platformNtB2_8Platform12compress_xof:
     pshufd	$147, %xmm1, %xmm1
     paddd	%xmm2, %xmm1
     pxor	%xmm1, %xmm0
-    movdqa	%xmm0, %xmm5
-    psrld	$16, %xmm5
-    pslld	$16, %xmm0
-    por	%xmm5, %xmm0
+    b3_vec_rol %xmm0, %xmm5, 16, 16
     paddd	%xmm0, %xmm4
     pxor	%xmm4, %xmm2
-    movdqa	%xmm2, %xmm5
-    psrld	$12, %xmm5
-    pslld	$20, %xmm2
-    por	%xmm5, %xmm2
+    b3_vec_rol %xmm2, %xmm5, 12, 20
     movaps	%xmm3, %xmm14
     shufps	$125, %xmm12, %xmm14
     shufps	$210, %xmm14, %xmm14
     paddd	%xmm14, %xmm1
     paddd	%xmm2, %xmm1
     pxor	%xmm1, %xmm0
-    movdqa	%xmm0, %xmm5
-    psrld	$8, %xmm5
-    pslld	$24, %xmm0
-    por	%xmm5, %xmm0
+    b3_vec_rol %xmm0, %xmm5, 8, 24
     paddd	%xmm0, %xmm4
     pxor	%xmm4, %xmm2
-    movdqa	%xmm2, %xmm5
-    psrld	$7, %xmm5
-    pslld	$25, %xmm2
-    por	%xmm5, %xmm2
+    b3_vec_rol %xmm2, %xmm5, 7, 25
     pshufd	$78, %xmm0, %xmm0
     pshufd	$147, %xmm4, %xmm15
     pshufd	$57, %xmm1, %xmm4
@@ -10654,16 +9401,10 @@ _RNvMNtCs20BMoXMH99Z_6blake38platformNtB2_8Platform12compress_xof:
     paddd	%xmm4, %xmm1
     paddd	%xmm2, %xmm1
     pxor	%xmm1, %xmm0
-    movdqa	%xmm0, %xmm4
-    psrld	$16, %xmm4
-    pslld	$16, %xmm0
-    por	%xmm4, %xmm0
+    b3_vec_rol %xmm0, %xmm4, 16, 16
     paddd	%xmm0, %xmm15
     pxor	%xmm15, %xmm2
-    movdqa	%xmm2, %xmm4
-    psrld	$12, %xmm4
-    pslld	$20, %xmm2
-    por	%xmm4, %xmm2
+    b3_vec_rol %xmm2, %xmm4, 12, 20
     movaps	%xmm3, %xmm4
     shufps	$104, %xmm12, %xmm4
     movaps	%xmm4, %xmm5
@@ -10675,16 +9416,10 @@ _RNvMNtCs20BMoXMH99Z_6blake38platformNtB2_8Platform12compress_xof:
     paddd	%xmm1, %xmm11
     paddd	%xmm2, %xmm11
     pxor	%xmm11, %xmm0
-    movdqa	%xmm0, %xmm1
-    psrld	$8, %xmm1
-    pslld	$24, %xmm0
-    por	%xmm1, %xmm0
+    b3_vec_rol %xmm0, %xmm1, 8, 24
     paddd	%xmm0, %xmm15
     pxor	%xmm15, %xmm2
-    movdqa	%xmm2, %xmm1
-    psrld	$7, %xmm1
-    pslld	$25, %xmm2
-    por	%xmm1, %xmm2
+    b3_vec_rol %xmm2, %xmm1, 7, 25
     shufps	$214, %xmm9, %xmm6
     movaps	%xmm6, -80(%rsp)
     movlhps	%xmm9, %xmm14
@@ -10705,17 +9440,11 @@ _RNvMNtCs20BMoXMH99Z_6blake38platformNtB2_8Platform12compress_xof:
     paddd	%xmm12, %xmm11
     paddd	%xmm2, %xmm11
     pxor	%xmm11, %xmm0
-    movdqa	%xmm0, %xmm8
-    psrld	$16, %xmm8
-    pslld	$16, %xmm0
-    por	%xmm8, %xmm0
+    b3_vec_rol %xmm0, %xmm8, 16, 16
     pshufd	$57, %xmm15, %xmm8
     paddd	%xmm0, %xmm8
     pxor	%xmm8, %xmm2
-    movdqa	%xmm2, %xmm15
-    psrld	$12, %xmm15
-    pslld	$20, %xmm2
-    por	%xmm15, %xmm2
+    b3_vec_rol %xmm2, %xmm15, 12, 20
     movaps	%xmm3, %xmm15
     movaps	-64(%rsp), %xmm1
     shufps	$19, %xmm1, %xmm15
@@ -10725,16 +9454,10 @@ _RNvMNtCs20BMoXMH99Z_6blake38platformNtB2_8Platform12compress_xof:
     paddd	%xmm11, %xmm13
     paddd	%xmm2, %xmm13
     pxor	%xmm13, %xmm0
-    movdqa	%xmm0, %xmm11
-    psrld	$8, %xmm11
-    pslld	$24, %xmm0
-    por	%xmm11, %xmm0
+    b3_vec_rol %xmm0, %xmm11, 8, 24
     paddd	%xmm0, %xmm8
     pxor	%xmm8, %xmm2
-    movdqa	%xmm2, %xmm11
-    psrld	$7, %xmm11
-    pslld	$25, %xmm2
-    por	%xmm11, %xmm2
+    b3_vec_rol %xmm2, %xmm11, 7, 25
     pshufd	$57, %xmm13, %xmm11
     shufps	$221, %xmm4, %xmm6
     shufps	$120, %xmm6, %xmm6
@@ -10742,17 +9465,11 @@ _RNvMNtCs20BMoXMH99Z_6blake38platformNtB2_8Platform12compress_xof:
     pshufd	$78, %xmm0, %xmm11
     paddd	%xmm2, %xmm6
     pxor	%xmm6, %xmm11
-    movdqa	%xmm11, %xmm0
-    psrld	$16, %xmm0
-    pslld	$16, %xmm11
-    por	%xmm0, %xmm11
+    b3_vec_rol %xmm11, %xmm0, 16, 16
     pshufd	$147, %xmm8, %xmm8
     paddd	%xmm11, %xmm8
     pxor	%xmm8, %xmm2
-    movdqa	%xmm2, %xmm0
-    psrld	$12, %xmm0
-    pslld	$20, %xmm2
-    por	%xmm0, %xmm2
+    b3_vec_rol %xmm2, %xmm0, 12, 20
     pshufd	$237, %xmm14, %xmm0
     movdqa	%xmm0, 16(%rsp)
     movdqa	-80(%rsp), %xmm13
@@ -10760,16 +9477,10 @@ _RNvMNtCs20BMoXMH99Z_6blake38platformNtB2_8Platform12compress_xof:
     paddd	%xmm6, %xmm13
     paddd	%xmm2, %xmm13
     pxor	%xmm13, %xmm11
-    movdqa	%xmm11, %xmm6
-    psrld	$8, %xmm6
-    pslld	$24, %xmm11
-    por	%xmm6, %xmm11
+    b3_vec_rol %xmm11, %xmm6, 8, 24
     paddd	%xmm11, %xmm8
     pxor	%xmm8, %xmm2
-    movdqa	%xmm2, %xmm6
-    psrld	$7, %xmm6
-    pslld	$25, %xmm2
-    por	%xmm6, %xmm2
+    b3_vec_rol %xmm2, %xmm6, 7, 25
     movaps	%xmm3, %xmm6
     movaps	%xmm1, %xmm0
     shufps	$229, %xmm1, %xmm6
@@ -10789,31 +9500,19 @@ _RNvMNtCs20BMoXMH99Z_6blake38platformNtB2_8Platform12compress_xof:
     paddd	%xmm11, %xmm0
     paddd	%xmm2, %xmm0
     pxor	%xmm0, %xmm13
-    movdqa	%xmm13, %xmm15
-    psrld	$16, %xmm15
-    pslld	$16, %xmm13
-    por	%xmm15, %xmm13
+    b3_vec_rol %xmm13, %xmm15, 16, 16
     pshufd	$57, %xmm8, %xmm8
     paddd	%xmm13, %xmm8
     pxor	%xmm8, %xmm2
-    movdqa	%xmm2, %xmm15
-    psrld	$12, %xmm15
-    pslld	$20, %xmm2
-    por	%xmm15, %xmm2
+    b3_vec_rol %xmm2, %xmm15, 12, 20
     pshufd	$30, %xmm12, %xmm15
     paddd	%xmm0, %xmm15
     paddd	%xmm2, %xmm15
     pxor	%xmm15, %xmm13
-    movdqa	%xmm13, %xmm0
-    psrld	$8, %xmm0
-    pslld	$24, %xmm13
-    por	%xmm0, %xmm13
+    b3_vec_rol %xmm13, %xmm0, 8, 24
     paddd	%xmm13, %xmm8
     pxor	%xmm8, %xmm2
-    movdqa	%xmm2, %xmm0
-    psrld	$7, %xmm0
-    pslld	$25, %xmm2
-    por	%xmm0, %xmm2
+    b3_vec_rol %xmm2, %xmm0, 7, 25
     pshufd	$57, %xmm15, %xmm0
     movaps	%xmm4, %xmm15
     shufps	$221, %xmm14, %xmm15
@@ -10822,17 +9521,11 @@ _RNvMNtCs20BMoXMH99Z_6blake38platformNtB2_8Platform12compress_xof:
     pshufd	$78, %xmm13, %xmm0
     paddd	%xmm2, %xmm15
     pxor	%xmm15, %xmm0
-    movdqa	%xmm0, %xmm13
-    psrld	$16, %xmm13
-    pslld	$16, %xmm0
-    por	%xmm13, %xmm0
+    b3_vec_rol %xmm0, %xmm13, 16, 16
     pshufd	$147, %xmm8, %xmm8
     paddd	%xmm0, %xmm8
     pxor	%xmm8, %xmm2
-    movdqa	%xmm2, %xmm13
-    psrld	$12, %xmm13
-    pslld	$20, %xmm2
-    por	%xmm13, %xmm2
+    b3_vec_rol %xmm2, %xmm13, 12, 20
     movaps	%xmm10, %xmm13
     shufps	$237, %xmm10, %xmm13
     shufps	$215, %xmm5, %xmm5
@@ -10840,33 +9533,21 @@ _RNvMNtCs20BMoXMH99Z_6blake38platformNtB2_8Platform12compress_xof:
     paddd	%xmm15, %xmm5
     paddd	%xmm2, %xmm5
     pxor	%xmm5, %xmm0
-    movdqa	%xmm0, %xmm13
-    psrld	$8, %xmm13
-    pslld	$24, %xmm0
-    por	%xmm13, %xmm0
+    b3_vec_rol %xmm0, %xmm13, 8, 24
     paddd	%xmm0, %xmm8
     pxor	%xmm8, %xmm2
-    movdqa	%xmm2, %xmm13
-    psrld	$7, %xmm13
-    pslld	$25, %xmm2
-    por	%xmm13, %xmm2
+    b3_vec_rol %xmm2, %xmm13, 7, 25
     pshufd	$147, %xmm5, %xmm13
     pshufd	$78, %xmm0, %xmm5
     shufps	$120, %xmm1, %xmm1
     paddd	%xmm1, %xmm13
     paddd	%xmm2, %xmm13
     pxor	%xmm13, %xmm5
-    movdqa	%xmm5, %xmm0
-    psrld	$16, %xmm0
-    pslld	$16, %xmm5
-    por	%xmm0, %xmm5
+    b3_vec_rol %xmm5, %xmm0, 16, 16
     pshufd	$57, %xmm8, %xmm8
     paddd	%xmm5, %xmm8
     pxor	%xmm8, %xmm2
-    movdqa	%xmm2, %xmm0
-    psrld	$12, %xmm0
-    pslld	$20, %xmm2
-    por	%xmm0, %xmm2
+    b3_vec_rol %xmm2, %xmm0, 12, 20
     movaps	%xmm7, %xmm0
     shufps	$226, %xmm0, %xmm0
     unpcklps	%xmm0, %xmm11
@@ -10874,16 +9555,10 @@ _RNvMNtCs20BMoXMH99Z_6blake38platformNtB2_8Platform12compress_xof:
     paddd	%xmm13, %xmm0
     paddd	%xmm2, %xmm0
     pxor	%xmm0, %xmm5
-    movdqa	%xmm5, %xmm13
-    psrld	$8, %xmm13
-    pslld	$24, %xmm5
-    por	%xmm13, %xmm5
+    b3_vec_rol %xmm5, %xmm13, 8, 24
     paddd	%xmm5, %xmm8
     pxor	%xmm8, %xmm2
-    movdqa	%xmm2, %xmm13
-    psrld	$7, %xmm13
-    pslld	$25, %xmm2
-    por	%xmm13, %xmm2
+    b3_vec_rol %xmm2, %xmm13, 7, 25
     pshufd	$57, %xmm0, %xmm0
     movaps	%xmm14, %xmm13
     shufps	$221, %xmm10, %xmm13
@@ -10892,17 +9567,11 @@ _RNvMNtCs20BMoXMH99Z_6blake38platformNtB2_8Platform12compress_xof:
     pshufd	$78, %xmm5, %xmm15
     paddd	%xmm2, %xmm13
     pxor	%xmm13, %xmm15
-    movdqa	%xmm15, %xmm0
-    psrld	$16, %xmm0
-    pslld	$16, %xmm15
-    por	%xmm0, %xmm15
+    b3_vec_rol %xmm15, %xmm0, 16, 16
     pshufd	$147, %xmm8, %xmm5
     paddd	%xmm15, %xmm5
     pxor	%xmm5, %xmm2
-    movdqa	%xmm2, %xmm0
-    psrld	$12, %xmm0
-    pslld	$20, %xmm2
-    por	%xmm0, %xmm2
+    b3_vec_rol %xmm2, %xmm0, 12, 20
     shufps	$237, %xmm6, %xmm6
     shufps	$215, %xmm4, %xmm4
     movaps	%xmm4, %xmm8
@@ -10910,16 +9579,10 @@ _RNvMNtCs20BMoXMH99Z_6blake38platformNtB2_8Platform12compress_xof:
     paddd	%xmm13, %xmm8
     paddd	%xmm2, %xmm8
     pxor	%xmm8, %xmm15
-    movdqa	%xmm15, %xmm0
-    psrld	$8, %xmm0
-    pslld	$24, %xmm15
-    por	%xmm0, %xmm15
+    b3_vec_rol %xmm15, %xmm0, 8, 24
     paddd	%xmm15, %xmm5
     pxor	%xmm5, %xmm2
-    movdqa	%xmm2, %xmm0
-    psrld	$7, %xmm0
-    pslld	$25, %xmm2
-    por	%xmm0, %xmm2
+    b3_vec_rol %xmm2, %xmm0, 7, 25
     movaps	%xmm10, %xmm13
     shufps	$61, %xmm3, %xmm13
     shufps	$179, %xmm12, %xmm3
@@ -10932,66 +9595,42 @@ _RNvMNtCs20BMoXMH99Z_6blake38platformNtB2_8Platform12compress_xof:
     paddd	%xmm6, %xmm12
     paddd	%xmm2, %xmm12
     pxor	%xmm12, %xmm8
-    movdqa	%xmm8, %xmm0
-    psrld	$16, %xmm0
-    pslld	$16, %xmm8
-    por	%xmm0, %xmm8
+    b3_vec_rol %xmm8, %xmm0, 16, 16
     pshufd	$57, %xmm5, %xmm15
     paddd	%xmm8, %xmm15
     pxor	%xmm15, %xmm2
-    movdqa	%xmm2, %xmm0
-    psrld	$12, %xmm0
-    pslld	$20, %xmm2
-    por	%xmm0, %xmm2
+    b3_vec_rol %xmm2, %xmm0, 12, 20
     shufps	$235, %xmm7, %xmm7
     unpcklps	%xmm7, %xmm1
     pshufd	$30, %xmm1, %xmm5
     paddd	%xmm5, %xmm12
     paddd	%xmm2, %xmm12
     pxor	%xmm12, %xmm8
-    movdqa	%xmm8, %xmm0
-    psrld	$8, %xmm0
-    pslld	$24, %xmm8
-    por	%xmm0, %xmm8
+    b3_vec_rol %xmm8, %xmm0, 8, 24
     paddd	%xmm8, %xmm15
     pxor	%xmm15, %xmm2
-    movdqa	%xmm2, %xmm0
-    psrld	$7, %xmm0
-    pslld	$25, %xmm2
-    por	%xmm0, %xmm2
+    b3_vec_rol %xmm2, %xmm0, 7, 25
     pshufd	$57, %xmm12, %xmm0
     shufps	$120, %xmm13, %xmm13
     paddd	%xmm0, %xmm13
     pshufd	$78, %xmm8, %xmm12
     paddd	%xmm2, %xmm13
     pxor	%xmm13, %xmm12
-    movdqa	%xmm12, %xmm0
-    psrld	$16, %xmm0
-    pslld	$16, %xmm12
-    por	%xmm0, %xmm12
+    b3_vec_rol %xmm12, %xmm0, 16, 16
     pshufd	$147, %xmm15, %xmm8
     paddd	%xmm12, %xmm8
     pxor	%xmm8, %xmm2
-    movdqa	%xmm2, %xmm0
-    psrld	$12, %xmm0
-    pslld	$20, %xmm2
-    por	%xmm0, %xmm2
+    b3_vec_rol %xmm2, %xmm0, 12, 20
     pshufd	$215, %xmm14, %xmm7
     movdqa	%xmm7, %xmm0
     punpckldq	%xmm9, %xmm0
     paddd	%xmm13, %xmm0
     paddd	%xmm2, %xmm0
     pxor	%xmm0, %xmm12
-    movdqa	%xmm12, %xmm9
-    psrld	$8, %xmm9
-    pslld	$24, %xmm12
-    por	%xmm9, %xmm12
+    b3_vec_rol %xmm12, %xmm9, 8, 24
     paddd	%xmm12, %xmm8
     pxor	%xmm8, %xmm2
-    movdqa	%xmm2, %xmm9
-    psrld	$7, %xmm9
-    pslld	$25, %xmm2
-    por	%xmm9, %xmm2
+    b3_vec_rol %xmm2, %xmm9, 7, 25
     punpcklqdq	%xmm4, %xmm5
     movaps	%xmm11, %xmm9
     shufps	$59, %xmm1, %xmm9
@@ -11001,33 +9640,21 @@ _RNvMNtCs20BMoXMH99Z_6blake38platformNtB2_8Platform12compress_xof:
     paddd	%xmm5, %xmm13
     paddd	%xmm2, %xmm13
     pxor	%xmm13, %xmm0
-    movdqa	%xmm0, %xmm9
-    psrld	$16, %xmm9
-    pslld	$16, %xmm0
-    por	%xmm9, %xmm0
+    b3_vec_rol %xmm0, %xmm9, 16, 16
     pshufd	$57, %xmm8, %xmm9
     paddd	%xmm0, %xmm9
     pxor	%xmm9, %xmm2
-    movdqa	%xmm2, %xmm8
-    psrld	$12, %xmm8
-    pslld	$20, %xmm2
-    por	%xmm8, %xmm2
+    b3_vec_rol %xmm2, %xmm8, 12, 20
     punpckhdq	-80(%rsp), %xmm4
     punpckldq	%xmm4, %xmm6
     pshufd	$30, %xmm6, %xmm4
     paddd	%xmm4, %xmm13
     paddd	%xmm2, %xmm13
     pxor	%xmm13, %xmm0
-    movdqa	%xmm0, %xmm8
-    psrld	$8, %xmm8
-    pslld	$24, %xmm0
-    por	%xmm8, %xmm0
+    b3_vec_rol %xmm0, %xmm8, 8, 24
     paddd	%xmm0, %xmm9
     pxor	%xmm9, %xmm2
-    movdqa	%xmm2, %xmm8
-    psrld	$7, %xmm8
-    pslld	$25, %xmm2
-    por	%xmm8, %xmm2
+    b3_vec_rol %xmm2, %xmm8, 7, 25
     pshufd	$78, %xmm0, %xmm8
     pshufd	$147, %xmm9, %xmm9
     pshufd	$57, %xmm13, %xmm0
@@ -11035,32 +9662,20 @@ _RNvMNtCs20BMoXMH99Z_6blake38platformNtB2_8Platform12compress_xof:
     paddd	%xmm0, %xmm3
     paddd	%xmm2, %xmm3
     pxor	%xmm3, %xmm8
-    movdqa	%xmm8, %xmm0
-    psrld	$16, %xmm0
-    pslld	$16, %xmm8
-    por	%xmm0, %xmm8
+    b3_vec_rol %xmm8, %xmm0, 16, 16
     paddd	%xmm8, %xmm9
     pxor	%xmm9, %xmm2
-    movdqa	%xmm2, %xmm0
-    psrld	$12, %xmm0
-    pslld	$20, %xmm2
-    por	%xmm0, %xmm2
+    b3_vec_rol %xmm2, %xmm0, 12, 20
     pshufd	$155, %xmm11, %xmm0
     shufps	$231, %xmm10, %xmm10
     unpcklps	%xmm0, %xmm10
     paddd	%xmm3, %xmm10
     paddd	%xmm2, %xmm10
     pxor	%xmm10, %xmm8
-    movdqa	%xmm8, %xmm0
-    psrld	$8, %xmm0
-    pslld	$24, %xmm8
-    por	%xmm0, %xmm8
+    b3_vec_rol %xmm8, %xmm0, 8, 24
     paddd	%xmm8, %xmm9
     pxor	%xmm9, %xmm2
-    movdqa	%xmm2, %xmm0
-    psrld	$7, %xmm0
-    pslld	$25, %xmm2
-    por	%xmm0, %xmm2
+    b3_vec_rol %xmm2, %xmm0, 7, 25
     punpcklqdq	%xmm7, %xmm4
     shufps	$255, %xmm6, %xmm1
     shufps	$136, %xmm1, %xmm4
@@ -11070,16 +9685,10 @@ _RNvMNtCs20BMoXMH99Z_6blake38platformNtB2_8Platform12compress_xof:
     paddd	%xmm0, %xmm4
     paddd	%xmm2, %xmm4
     pxor	%xmm4, %xmm1
-    movdqa	%xmm1, %xmm0
-    psrld	$16, %xmm0
-    pslld	$16, %xmm1
-    por	%xmm0, %xmm1
+    b3_vec_rol %xmm1, %xmm0, 16, 16
     paddd	%xmm1, %xmm3
     pxor	%xmm3, %xmm2
-    movdqa	%xmm2, %xmm0
-    psrld	$12, %xmm0
-    pslld	$20, %xmm2
-    por	%xmm0, %xmm2
+    b3_vec_rol %xmm2, %xmm0, 12, 20
     movdqa	16(%rsp), %xmm0
     punpckldq	32(%rsp), %xmm0
     punpckldq	%xmm0, %xmm5
@@ -11087,16 +9696,10 @@ _RNvMNtCs20BMoXMH99Z_6blake38platformNtB2_8Platform12compress_xof:
     paddd	%xmm4, %xmm0
     paddd	%xmm2, %xmm0
     pxor	%xmm0, %xmm1
-    movdqa	%xmm1, %xmm4
-    psrld	$8, %xmm4
-    pslld	$24, %xmm1
-    por	%xmm4, %xmm1
+    b3_vec_rol %xmm1, %xmm4, 8, 24
     paddd	%xmm1, %xmm3
     pxor	%xmm3, %xmm2
-    movdqa	%xmm2, %xmm4
-    psrld	$7, %xmm4
-    pslld	$25, %xmm2
-    por	%xmm4, %xmm2
+    b3_vec_rol %xmm2, %xmm4, 7, 25
     pshufd	$57, %xmm0, %xmm0
     pshufd	$147, %xmm3, %xmm3
     pxor	%xmm3, %xmm0
@@ -11221,10 +9824,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4112compress_xof:
     paddd	%xmm2, %xmm5
     movdqa	%xmm5, %xmm3
     pxor	%xmm1, %xmm3
-    movdqa	%xmm3, %xmm4
-    psrld	$12, %xmm4
-    pslld	$20, %xmm3
-    por	%xmm4, %xmm3
+    b3_vec_rol %xmm3, %xmm4, 12, 20
     movaps	%xmm7, %xmm0
     shufps	$221, %xmm9, %xmm0
     paddd	%xmm0, %xmm6
@@ -11237,10 +9837,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4112compress_xof:
     pxor	%xmm4, %xmm2
     paddd	%xmm2, %xmm5
     pxor	%xmm5, %xmm3
-    movdqa	%xmm3, %xmm4
-    psrld	$7, %xmm4
-    pslld	$25, %xmm3
-    por	%xmm4, %xmm3
+    b3_vec_rol %xmm3, %xmm4, 7, 25
     movaps	%xmm12, %xmm9
     shufps	$136, %xmm13, %xmm9
     paddd	%xmm9, %xmm6
@@ -11254,10 +9851,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4112compress_xof:
     pshufd	$57, %xmm5, %xmm5
     paddd	%xmm2, %xmm5
     pxor	%xmm5, %xmm3
-    movdqa	%xmm3, %xmm1
-    psrld	$12, %xmm1
-    pslld	$20, %xmm3
-    por	%xmm1, %xmm3
+    b3_vec_rol %xmm3, %xmm1, 12, 20
     movaps	%xmm12, %xmm11
     shufps	$125, %xmm13, %xmm11
     movaps	%xmm11, %xmm4
@@ -11270,10 +9864,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4112compress_xof:
     pxor	%xmm1, %xmm2
     paddd	%xmm2, %xmm5
     pxor	%xmm5, %xmm3
-    movdqa	%xmm3, %xmm1
-    psrld	$7, %xmm1
-    pslld	$25, %xmm3
-    por	%xmm1, %xmm3
+    b3_vec_rol %xmm3, %xmm1, 7, 25
     movaps	%xmm14, %xmm1
     shufps	$214, %xmm10, %xmm1
     movaps	%xmm10, -80(%rsp)
@@ -11288,10 +9879,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4112compress_xof:
     pshufd	$147, %xmm5, %xmm0
     paddd	%xmm2, %xmm0
     pxor	%xmm0, %xmm3
-    movdqa	%xmm3, %xmm5
-    psrld	$12, %xmm5
-    pslld	$20, %xmm3
-    por	%xmm5, %xmm3
+    b3_vec_rol %xmm3, %xmm5, 12, 20
     movaps	%xmm12, %xmm5
     shufps	$104, %xmm13, %xmm5
     movaps	%xmm5, -128(%rsp)
@@ -11307,10 +9895,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4112compress_xof:
     pxor	%xmm6, %xmm2
     paddd	%xmm2, %xmm0
     pxor	%xmm0, %xmm3
-    movdqa	%xmm3, %xmm6
-    psrld	$7, %xmm6
-    pslld	$25, %xmm3
-    por	%xmm6, %xmm3
+    b3_vec_rol %xmm3, %xmm6, 7, 25
     movlhps	%xmm10, %xmm4
     pshufd	$104, %xmm4, %xmm7
     movdqa	%xmm7, %xmm6
@@ -11326,10 +9911,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4112compress_xof:
     pshufd	$57, %xmm0, %xmm4
     paddd	%xmm2, %xmm4
     pxor	%xmm4, %xmm3
-    movdqa	%xmm3, %xmm0
-    psrld	$12, %xmm0
-    pslld	$20, %xmm3
-    por	%xmm0, %xmm3
+    b3_vec_rol %xmm3, %xmm0, 12, 20
     movaps	%xmm12, %xmm0
     blendps	$3, -112(%rsp), %xmm0
     shufps	$124, %xmm0, %xmm9
@@ -11343,10 +9925,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4112compress_xof:
     pxor	%xmm6, %xmm2
     paddd	%xmm2, %xmm4
     pxor	%xmm4, %xmm3
-    movdqa	%xmm3, %xmm5
-    psrld	$7, %xmm5
-    pslld	$25, %xmm3
-    por	%xmm5, %xmm3
+    b3_vec_rol %xmm3, %xmm5, 7, 25
     movhlps	%xmm1, %xmm1
     movaps	%xmm12, %xmm6
     movaps	%xmm13, -96(%rsp)
@@ -11362,10 +9941,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4112compress_xof:
     pshufd	$147, %xmm4, %xmm0
     paddd	%xmm2, %xmm0
     pxor	%xmm0, %xmm3
-    movdqa	%xmm3, %xmm1
-    psrld	$12, %xmm1
-    pslld	$20, %xmm3
-    por	%xmm1, %xmm3
+    b3_vec_rol %xmm3, %xmm1, 12, 20
     shufps	$134, %xmm13, %xmm14
     movaps	%xmm14, %xmm1
     shufps	$216, %xmm14, %xmm1
@@ -11378,10 +9954,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4112compress_xof:
     pxor	%xmm6, %xmm2
     paddd	%xmm2, %xmm0
     pxor	%xmm0, %xmm3
-    movdqa	%xmm3, %xmm4
-    psrld	$7, %xmm4
-    pslld	$25, %xmm3
-    por	%xmm4, %xmm3
+    b3_vec_rol %xmm3, %xmm4, 7, 25
     punpcklqdq	%xmm15, %xmm9
     pshufd	$104, %xmm9, %xmm4
     movdqa	%xmm4, %xmm6
@@ -11396,10 +9969,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4112compress_xof:
     pshufd	$57, %xmm0, %xmm9
     paddd	%xmm2, %xmm9
     pxor	%xmm9, %xmm3
-    movdqa	%xmm3, %xmm0
-    psrld	$12, %xmm0
-    pslld	$20, %xmm3
-    por	%xmm0, %xmm3
+    b3_vec_rol %xmm3, %xmm0, 12, 20
     movdqa	%xmm15, %xmm0
     movdqa	-80(%rsp), %xmm10
     punpckhdq	%xmm10, %xmm0
@@ -11413,10 +9983,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4112compress_xof:
     pxor	%xmm6, %xmm2
     paddd	%xmm2, %xmm9
     pxor	%xmm9, %xmm3
-    movdqa	%xmm3, %xmm6
-    psrld	$7, %xmm6
-    pslld	$25, %xmm3
-    por	%xmm6, %xmm3
+    b3_vec_rol %xmm3, %xmm6, 7, 25
     movaps	%xmm12, %xmm6
     movaps	%xmm12, -64(%rsp)
     movaps	-96(%rsp), %xmm7
@@ -11434,10 +10001,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4112compress_xof:
     pshufd	$147, %xmm9, %xmm9
     paddd	%xmm2, %xmm9
     pxor	%xmm9, %xmm3
-    movdqa	%xmm3, %xmm5
-    psrld	$12, %xmm5
-    pslld	$20, %xmm3
-    por	%xmm5, %xmm3
+    b3_vec_rol %xmm3, %xmm5, 12, 20
     shufps	$210, %xmm10, %xmm11
     movaps	%xmm11, %xmm5
     shufps	$39, %xmm11, %xmm5
@@ -11450,10 +10014,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4112compress_xof:
     pxor	%xmm6, %xmm2
     paddd	%xmm2, %xmm9
     pxor	%xmm9, %xmm3
-    movdqa	%xmm3, %xmm6
-    psrld	$7, %xmm6
-    pslld	$25, %xmm3
-    por	%xmm6, %xmm3
+    b3_vec_rol %xmm3, %xmm6, 7, 25
     punpcklqdq	%xmm1, %xmm0
     pshufd	$104, %xmm0, %xmm0
     movdqa	%xmm0, %xmm6
@@ -11467,10 +10028,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4112compress_xof:
     pshufd	$57, %xmm9, %xmm9
     paddd	%xmm2, %xmm9
     pxor	%xmm9, %xmm3
-    movdqa	%xmm3, %xmm7
-    psrld	$12, %xmm7
-    pslld	$20, %xmm3
-    por	%xmm7, %xmm3
+    b3_vec_rol %xmm3, %xmm7, 12, 20
     punpckhdq	%xmm15, %xmm1
     punpckldq	%xmm1, %xmm4
     pshufd	$30, %xmm4, %xmm1
@@ -11482,10 +10040,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4112compress_xof:
     pxor	%xmm6, %xmm2
     paddd	%xmm2, %xmm9
     pxor	%xmm9, %xmm3
-    movdqa	%xmm3, %xmm6
-    psrld	$7, %xmm6
-    pslld	$25, %xmm3
-    por	%xmm6, %xmm3
+    b3_vec_rol %xmm3, %xmm6, 7, 25
     blendps	$3, %xmm11, %xmm14
     shufps	$198, %xmm14, %xmm14
     paddd	%xmm4, %xmm14
@@ -11498,10 +10053,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4112compress_xof:
     pshufd	$147, %xmm9, %xmm4
     paddd	%xmm2, %xmm4
     pxor	%xmm4, %xmm3
-    movdqa	%xmm3, %xmm6
-    psrld	$12, %xmm6
-    pslld	$20, %xmm3
-    por	%xmm6, %xmm3
+    b3_vec_rol %xmm3, %xmm6, 12, 20
     movaps	-128(%rsp), %xmm7
     shufps	$231, %xmm7, %xmm7
     movaps	-64(%rsp), %xmm8
@@ -11517,10 +10069,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4112compress_xof:
     pxor	%xmm14, %xmm2
     paddd	%xmm2, %xmm4
     pxor	%xmm4, %xmm3
-    movdqa	%xmm3, %xmm7
-    psrld	$7, %xmm7
-    pslld	$25, %xmm3
-    por	%xmm7, %xmm3
+    b3_vec_rol %xmm3, %xmm7, 7, 25
     punpcklqdq	%xmm5, %xmm1
     pshufd	$104, %xmm1, %xmm14
     movdqa	%xmm14, %xmm5
@@ -11535,10 +10084,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4112compress_xof:
     pshufd	$57, %xmm4, %xmm1
     paddd	%xmm2, %xmm1
     pxor	%xmm1, %xmm3
-    movdqa	%xmm3, %xmm4
-    psrld	$12, %xmm4
-    pslld	$20, %xmm3
-    por	%xmm4, %xmm3
+    b3_vec_rol %xmm3, %xmm4, 12, 20
     movaps	-48(%rsp), %xmm7
     movaps	%xmm7, %xmm4
     shufps	$75, %xmm4, %xmm4
@@ -11552,10 +10098,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4112compress_xof:
     pxor	%xmm5, %xmm2
     paddd	%xmm2, %xmm1
     pxor	%xmm1, %xmm3
-    movdqa	%xmm3, %xmm4
-    psrld	$7, %xmm4
-    pslld	$25, %xmm3
-    por	%xmm4, %xmm3
+    b3_vec_rol %xmm3, %xmm4, 7, 25
     movaps	%xmm8, %xmm5
     shufps	$15, %xmm8, %xmm5
     movaps	%xmm8, %xmm4
@@ -11572,10 +10115,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4112compress_xof:
     pshufd	$147, %xmm1, %xmm1
     paddd	%xmm2, %xmm1
     pxor	%xmm1, %xmm3
-    movdqa	%xmm3, %xmm5
-    psrld	$12, %xmm5
-    pslld	$20, %xmm3
-    por	%xmm5, %xmm3
+    b3_vec_rol %xmm3, %xmm5, 12, 20
     movaps	%xmm12, %xmm15
     shufps	$226, %xmm15, %xmm15
     movaps	%xmm7, %xmm5
@@ -11590,10 +10130,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4112compress_xof:
     pxor	%xmm4, %xmm2
     paddd	%xmm2, %xmm1
     pxor	%xmm1, %xmm3
-    movdqa	%xmm3, %xmm4
-    psrld	$7, %xmm4
-    pslld	$25, %xmm3
-    por	%xmm4, %xmm3
+    b3_vec_rol %xmm3, %xmm4, 7, 25
     punpcklqdq	-128(%rsp), %xmm0
     pshufd	$104, %xmm0, %xmm0
     movdqa	%xmm0, %xmm5
@@ -11607,10 +10144,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4112compress_xof:
     pshufd	$57, %xmm1, %xmm1
     paddd	%xmm2, %xmm1
     pxor	%xmm1, %xmm3
-    movdqa	%xmm3, %xmm4
-    psrld	$12, %xmm4
-    pslld	$20, %xmm3
-    por	%xmm4, %xmm3
+    b3_vec_rol %xmm3, %xmm4, 12, 20
     movaps	-80(%rsp), %xmm4
     insertps	$140, %xmm8, %xmm4
     punpckldq	%xmm4, %xmm14
@@ -11623,10 +10157,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4112compress_xof:
     pxor	%xmm5, %xmm2
     paddd	%xmm2, %xmm1
     pxor	%xmm1, %xmm3
-    movdqa	%xmm3, %xmm5
-    psrld	$7, %xmm5
-    pslld	$25, %xmm3
-    por	%xmm5, %xmm3
+    b3_vec_rol %xmm3, %xmm5, 7, 25
     insertps	$144, %xmm8, %xmm12
     movaps	%xmm7, %xmm5
     movaps	-112(%rsp), %xmm6
@@ -11645,10 +10176,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4112compress_xof:
     pxor	%xmm8, %xmm2
     paddd	%xmm2, %xmm1
     pxor	%xmm1, %xmm3
-    movdqa	%xmm3, %xmm4
-    psrld	$12, %xmm4
-    pslld	$20, %xmm3
-    por	%xmm4, %xmm3
+    b3_vec_rol %xmm3, %xmm4, 12, 20
     paddd	%xmm3, %xmm11
     pshufd	$147, %xmm11, %xmm4
     pshufb	%xmm9, %xmm11
@@ -11656,10 +10184,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4112compress_xof:
     pxor	%xmm11, %xmm2
     paddd	%xmm2, %xmm1
     pxor	%xmm1, %xmm3
-    movdqa	%xmm3, %xmm5
-    psrld	$7, %xmm5
-    pslld	$25, %xmm3
-    por	%xmm5, %xmm3
+    b3_vec_rol %xmm3, %xmm5, 7, 25
     punpcklqdq	%xmm15, %xmm14
     pshufd	$104, %xmm14, %xmm5
     pblendw	$48, %xmm7, %xmm5
@@ -11674,10 +10199,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4112compress_xof:
     pxor	%xmm5, %xmm2
     paddd	%xmm2, %xmm1
     pxor	%xmm1, %xmm3
-    movdqa	%xmm3, %xmm4
-    psrld	$12, %xmm4
-    pslld	$20, %xmm3
-    por	%xmm4, %xmm3
+    b3_vec_rol %xmm3, %xmm4, 12, 20
     paddd	%xmm3, %xmm0
     pshufd	$57, %xmm0, %xmm4
     pshufb	%xmm9, %xmm0
@@ -11685,10 +10207,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4112compress_xof:
     pxor	%xmm0, %xmm2
     paddd	%xmm2, %xmm1
     pxor	%xmm1, %xmm3
-    movdqa	%xmm3, %xmm0
-    psrld	$7, %xmm0
-    pslld	$25, %xmm3
-    por	%xmm0, %xmm3
+    b3_vec_rol %xmm3, %xmm0, 7, 25
     pshufd	$147, %xmm1, %xmm0
     pxor	%xmm0, %xmm4
     movdqa	-16(%rsp), %xmm5
