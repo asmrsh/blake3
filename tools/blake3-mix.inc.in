@@ -124,3 +124,32 @@
     movdqa \scratch, \slot
     pxor \scratch, \state
 .endm
+
+# Shuffle two AVX vectors with the same mask, then XOR the results.
+.macro b3_avx_shuffle_xor mask, a, left, b, right, result
+    vpshufb \mask, \a, \left
+    vpshufb \mask, \b, \right
+    vpxor \left, \right, \result
+.endm
+
+# Add packed lanes before shuffling both inputs to the XOR.
+.macro b3_avx_add_shuffle_xor word, base, sum, mask, state, left, right, result
+    vpaddd \word, \base, \sum
+    vpshufb \mask, \state, \left
+    vpshufb \mask, \sum, \right
+    vpxor \left, \right, \result
+.endm
+
+# Spill the packed sum to its existing stack slot.
+.macro b3_avx_add_store word, base, sum, slot
+    vpaddd \word, \base, \sum
+    vmovdqu \sum, \slot
+.endm
+
+# Shuffle the state before adding and shuffling the other input.
+.macro b3_avx_shuffle_add_xor mask, state, left, word, base, sum, right, result
+    vpshufb \mask, \state, \left
+    vpaddd \word, \base, \sum
+    vpshufb \mask, \sum, \right
+    vpxor \left, \right, \result
+.endm
