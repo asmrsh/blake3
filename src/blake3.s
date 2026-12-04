@@ -13,6 +13,18 @@
     .endr
 .endm
 
+.macro gas_const_LCPI5_0
+    .long 1779033703, 3144134277, 1013904242, 2773480762
+.endm
+
+.macro gas_const_LCPI6_0
+    .byte 2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13
+.endm
+
+.macro gas_const_LCPI6_2
+    .byte 1, 2, 3, 0, 5, 6, 7, 4, 9, 10, 11, 8, 13, 14, 15, 12
+.endm
+
 .macro gas_rust_section symbol, align=4, section=.text
     .section \section\().\symbol,"ax",@progbits
     .ifnc \align,none
@@ -1565,7 +1577,7 @@ _RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place:
     .section	.rodata.cst16,"aM",@progbits,16
     .p2align	4, 0x0
 .LCPI5_0:
-    .long 1779033703, 3144134277, 1013904242, 2773480762
+    gas_const_LCPI5_0
     gas_rust_section _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
 .Lrust_sse2_compress_in_place:
 _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place:
@@ -1952,11 +1964,11 @@ _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place:
     .section	.rodata.cst16,"aM",@progbits,16
     .p2align	4, 0x0
 .LCPI6_0:
-    .byte 2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13
+    gas_const_LCPI6_0
 .LCPI6_1:
-    .long 1779033703, 3144134277, 1013904242, 2773480762
+    gas_const_LCPI5_0
 .LCPI6_2:
-    .byte 1, 2, 3, 0, 5, 6, 7, 4, 9, 10, 11, 8, 13, 14, 15, 12
+    gas_const_LCPI6_2
 .LCPI6_3:
     .byte 10, 11, 8, 9, 14, 15, 12, 13, 2, 3, 0, 1, 6, 7, 4, 5
     gas_rust_section _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
@@ -3601,15 +3613,15 @@ _RNvCs20BMoXMH99Z_6blake325compress_parents_parallel:
     .section	.rodata.cst16,"aM",@progbits,16
     .p2align	4, 0x0
 .LCPI12_0:
-    .long 1779033703, 1779033703, 1779033703, 1779033703
+    .fill 4, 4, 1779033703
 .LCPI12_1:
-    .long 3144134277, 3144134277, 3144134277, 3144134277
+    .fill 4, 4, 3144134277
 .LCPI12_2:
-    .long 4194304, 4194304, 4194304, 4194304
+    .fill 4, 4, 4194304
 .LCPI12_3:
-    .long 1013904242, 1013904242, 1013904242, 1013904242
+    .fill 4, 4, 1013904242
 .LCPI12_4:
-    .long 2773480762, 2773480762, 2773480762, 2773480762
+    .fill 4, 4, 2773480762
     gas_rust_section _RNvNtCs20BMoXMH99Z_6blake34sse25hash4
 .Lrust_sse2_hash4:
 _RNvNtCs20BMoXMH99Z_6blake34sse25hash4:
@@ -4971,19 +4983,19 @@ _RINvNtCs20BMoXMH99Z_6blake34avx29hash_manyKj40_EB4_:
     .section	.rodata.cst16,"aM",@progbits,16
     .p2align	4, 0x0
 .LCPI15_0:
-    .byte 2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13
+    gas_const_LCPI6_0
 .LCPI15_1:
-    .long 1779033703, 1779033703, 1779033703, 1779033703
+    .fill 4, 4, 1779033703
 .LCPI15_2:
-    .long 3144134277, 3144134277, 3144134277, 3144134277
+    .fill 4, 4, 3144134277
 .LCPI15_3:
-    .long 4194304, 4194304, 4194304, 4194304
+    .fill 4, 4, 4194304
 .LCPI15_4:
-    .long 1013904242, 1013904242, 1013904242, 1013904242
+    .fill 4, 4, 1013904242
 .LCPI15_5:
-    .long 2773480762, 2773480762, 2773480762, 2773480762
+    .fill 4, 4, 2773480762
 .LCPI15_6:
-    .byte 1, 2, 3, 0, 5, 6, 7, 4, 9, 10, 11, 8, 13, 14, 15, 12
+    gas_const_LCPI6_2
     gas_rust_section _RNvNtCs20BMoXMH99Z_6blake35sse415hash4
 .Lrust_sse41_hash4:
 _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
@@ -7610,7 +7622,7 @@ _RNvNtNtNtCs8uuN1nrGffB_4core9core_arch3x865xsave7__xgetbv:
     .section	.rodata.cst16,"aM",@progbits,16
     .p2align	4, 0x0
 .LCPI20_0:
-    .long 1779033703, 3144134277, 1013904242, 2773480762
+    gas_const_LCPI5_0
     gas_rust_section _RNvMNtCs20BMoXMH99Z_6blake38platformNtB2_8Platform12compress_xof
 .Lrust_platform_compress_xof:
 _RNvMNtCs20BMoXMH99Z_6blake38platformNtB2_8Platform12compress_xof:
@@ -8509,11 +8521,14 @@ _RNvMNtCs20BMoXMH99Z_6blake38platformNtB2_8Platform12compress_xof:
     .section	.rodata.cst16,"aM",@progbits,16
     .p2align	4, 0x0
 .LCPI21_0:
-    .byte 2, 3, 0, 1, 6, 7, 4, 5, 10, 11, 8, 9, 14, 15, 12, 13
+    gas_const_LCPI6_0
 .LCPI21_1:
-    .long 1779033703, 3144134277, 1013904242, 2773480762
+    gas_const_LCPI5_0
 .LCPI21_2:
-    .byte 1, 2, 3, 0, 5, 6, 7, 4, 9, 10, 11, 8, 13, 14, 15, 12
+    gas_const_LCPI6_2
+.purgem gas_const_LCPI5_0
+.purgem gas_const_LCPI6_0
+.purgem gas_const_LCPI6_2
 .LCPI21_3:
     .byte 10, 11, 8, 9, 14, 15, 12, 13, 2, 3, 0, 1, 6, 7, 4, 5
     gas_rust_section _RNvNtCs20BMoXMH99Z_6blake35sse4112compress_xof

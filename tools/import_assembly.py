@@ -100,6 +100,7 @@ def main() -> None:
         subprocess.run([*command, "--rust-call-aliases", "--only-rule", "rust_call_aliases"], check=True)
         subprocess.run([*command, "--rust-declarations", "--only-rule", "rust_declarations"], check=True)
         subprocess.run([*command, "--data-runs", "--only-rule", "integer_data_runs"], check=True)
+        subprocess.run([*command, "--repeat-data", "--only-rule", "repeated_data"], check=True)
         subprocess.run([*command, "--cfi-runs", "--only-rule", "cfi_runs"], check=True)
         candidate.replace(destination)
 
