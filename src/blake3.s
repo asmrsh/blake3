@@ -140,9 +140,7 @@
     .file	"blake3_reference.e696fb1c2563b0f7-cgu.0"
 .globl blake3_hash, blake3_hash_xof, blake3_keyed_hash
 
-    .section	.text.blake3_hash,"ax",@progbits
-    .p2align	4
-    .type	blake3_hash,@function
+    gas_rust_section blake3_hash
 blake3_hash: # asmr-api: in: rdi, rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11, xmm0-xmm15 | ret: void
     .cfi_startproc
     pushq	%rbp
@@ -206,12 +204,10 @@ blake3_hash: # asmr-api: in: rdi, rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi, r
     .cfi_def_cfa %rsp, 8
     retq
 .Lfunc_end0:
-    .size	blake3_hash, .Lfunc_end0-blake3_hash
+    gas_rust_size blake3_hash, .Lfunc_end0
     .cfi_endproc
 
-    .section	.text.blake3_hash_xof,"ax",@progbits
-    .p2align	4
-    .type	blake3_hash_xof,@function
+    gas_rust_section blake3_hash_xof
 blake3_hash_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11, xmm0-xmm15 | ret: void
     .cfi_startproc
     pushq	%rbp
@@ -872,12 +868,10 @@ blake3_hash_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rs
     movq	%r15, %rdi
     callq	.Lrust_panicking_panic_bounds_check
 .Lfunc_end1:
-    .size	blake3_hash_xof, .Lfunc_end1-blake3_hash_xof
+    gas_rust_size blake3_hash_xof, .Lfunc_end1
     .cfi_endproc
 
-    .section	.text.blake3_keyed_hash,"ax",@progbits
-    .p2align	4
-    .type	blake3_keyed_hash,@function
+    gas_rust_section blake3_keyed_hash
 blake3_keyed_hash: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rsi, rdi, r8, r9, r10, r11, xmm0-xmm15 | ret: void
     .cfi_startproc
     pushq	%rbp
@@ -946,7 +940,7 @@ blake3_keyed_hash: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, 
     .cfi_def_cfa %rsp, 8
     retq
 .Lfunc_end2:
-    .size	blake3_keyed_hash, .Lfunc_end2-blake3_keyed_hash
+    gas_rust_size blake3_keyed_hash, .Lfunc_end2
     .cfi_endproc
 
     gas_rust_section _RINvCs20BMoXMH99Z_6blake316hash_all_at_onceNtNtB2_4join10SerialJoinEB2_
