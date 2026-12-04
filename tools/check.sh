@@ -30,6 +30,7 @@ if [[ "$target_dir" == /var/tmp/project-z-cargo-target ]]; then
 fi
 
 # Cargo does not otherwise track changes to archives passed via rustc flags.
-env ASMR_VERIFY_LINK="$(sha256sum "build/lib$name.a")" \
-    cargo rustc --locked --release --bin "verify-$name" -- -L "native=$PWD/build" -l "static=$name"
+env ASMR_VERIFY_LINK="$(sha256sum "build/lib$name.a" .asmr/lib/libasmr-reuse.a)" \
+    cargo rustc --locked --release --bin "verify-$name" -- \
+    -L "native=$PWD/build" -L "native=$PWD/.asmr/lib" -l "static=$name" -l static=asmr-reuse
 "$target_dir/release/verify-$name"

@@ -2,7 +2,7 @@
 
 BLAKE3 one-shot hashing, keyed hashing and extendable output. Linux x86-64 SysV static library for ASMR from [upstream Rust source](https://github.com/BLAKE3-team/BLAKE3/tree/3d2992d47ca48a023da9f20dd458d1dadc3ab895) (1.8.9).
 
-The upstream pure Rust implementation retains runtime SIMD selection. The assembly uses verified GAS macros for scalar and SIMD mixing, full-block compression calls, and private memory helpers. C declarations are in [`include/blake3/blake3.h`](include/blake3/blake3.h). In GNU assembly, include `blake3/api.inc`.
+The upstream pure Rust implementation retains runtime SIMD selection. The assembly uses verified GAS macros for scalar and SIMD mixing and full-block compression calls. The source checkout imports only `mem_memcpy` and `mem_memset` from Mem. C declarations are in [`include/blake3/blake3.h`](include/blake3/blake3.h). In GNU assembly, include `blake3/api.inc`.
 
 ### Public API
 
@@ -16,13 +16,13 @@ asmr build --release
 ./tools/check.sh
 ```
 
-The build consumes the checked-in assembly. The check script uses ASFF 0.6.3 or later and compares every exported entry against the pinned Rust dependency in [Cargo.lock](Cargo.lock). Use `ASMR` and `ASFF` to select local executables.
+The build consumes the checked-in assembly. When linking from the source checkout, pass `build/libblake3.a` followed by `.asmr/lib/libasmr-reuse.a`. The check script uses ASFF 0.6.3 or later and compares every exported entry against the pinned Rust dependency in [Cargo.lock](Cargo.lock). Use `ASMR` and `ASFF` to select local executables.
 
 Run `./tools/export.sh` to regenerate [`src/blake3.s`](src/blake3.s) from [`reference/lib.rs`](reference/lib.rs). The baseline uses rustc 1.100.0, LLVM 23.1.5, opt-level 3, fat LTO and the generic x86-64 target. Export also needs [gas-macro](https://github.com/asmrsh/gas-macros), selectable with `GAS_MACRO`. Raw compiler assembly is saved as `.work/llvm/*.s.raw`. Run `asmr api src` to inspect the public register contracts.
 
 ## Release
 
-`./tools/release.py` checks a cold package import and a libc-free link and run. Add `--registry-checkout /path/to/asmr-index` to run the official offline verifier and `--out .work/release` to write the release asset and index entry. The declared repository is `asmrsh/blake3`, and each release uses its own version tag.
+`./tools/release.py` includes the two pinned Mem objects in the whole-package static archive and checks a cold import with a libc-free link and run. Add `--registry-checkout /path/to/asmr-index` to run the official offline verifier and `--out .work/release` to write the release asset and index entry. The declared repository is `asmrsh/blake3`, and each release uses its own version tag.
 
 Use the ASMR publisher to prepare sparse exports from this checkout. Use the repository tag in the release URL and upload the generated assets before publishing their index records.
 

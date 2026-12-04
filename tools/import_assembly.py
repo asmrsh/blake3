@@ -45,22 +45,22 @@ def main() -> None:
     source = re.sub(r"^\.Lfunc_begin[0-9]+:\n", "", source, flags=re.MULTILINE)
     imports = undefined_symbols(source)
     imports.discard("_GLOBAL_OFFSET_TABLE_")  # ELF linker-provided pseudo-symbol.
-    unsupported = imports - {"memcpy", "memset"}
+    memory_symbols = {"memcpy": "mem_memcpy", "memset": "mem_memset"}
+    unsupported = imports - memory_symbols.keys()
     if unsupported:
         raise SystemExit(f"{package}: unexpected undefined symbols {sorted(unsupported)}")
     for symbol in sorted(imports):
         source = re.sub(
             rf"^([ \t]*(?:callq?|jmpq?)[ \t]+\*?){re.escape(symbol)}"
             r"(@GOTPCREL|@PLT)?(?=[( \t\n]|$)",
-            lambda match: f"{match[1]}asmr_private_{symbol}"
+            lambda match: f"{match[1]}{memory_symbols[symbol]}"
             + ("@GOTPCREL" if match[2] == "@GOTPCREL" else ""),
             source, flags=re.MULTILINE,
         )
-    if imports:
-        source += "\n" + pathlib.Path("tools/memory.inc.in").read_text()
     remaining = undefined_symbols(source) - {"_GLOBAL_OFFSET_TABLE_"}
-    if remaining:
-        raise SystemExit(f"{package}: unresolved symbols {sorted(remaining)}")
+    expected = {memory_symbols[symbol] for symbol in imports}
+    if remaining != expected:
+        raise SystemExit(f"{package}: unexpected memory references {sorted(remaining ^ expected)}")
     api = pathlib.Path("include", package, "api.inc").read_text()
     contracts = dict(re.findall(r"^\.extern[ \t]+(\w+)[ \t]+#[ \t]+(in: .+)$", api, re.M))
     exports = set(re.findall(r"^[ \t]*\.globl[ \t]+(\w+)$", source, re.M))

@@ -17,15 +17,23 @@ import tomllib
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def release(manifest):
+def release(manifest, directory):
     package = manifest["package"]
     name, version = package["name"], package["version"]
     asset = f"{name}-{version}.tar.gz"
     library = ROOT / "build" / f"lib{name}.a"
     if not library.read_bytes().startswith(b"!<arch>\n"):
         raise SystemExit(f"{library}: expected a standalone static archive")
-    files = {path: ROOT / path for path in ("LICENSE", "README.md", "api.inc", "asmr.lock", "asmr.toml")}
-    files[f"lib/{library.name}"] = library
+    # Whole-package consumers still get a single archive. The sparse publisher
+    # uses the original objects and records the Mem exports as dependencies.
+    (directory / "package.a").symlink_to(library)
+    (directory / "reuse.a").symlink_to(ROOT / ".asmr/lib/libasmr-reuse.a")
+    subprocess.run(["ar", "-M"], cwd=directory, text=True, check=True,
+                   input="create release.a\naddlib reuse.a\naddlib package.a\nsave\nend\n")
+    files = {path: ROOT / path for path in (
+        "LICENSE", "README.md", "api.inc", "asmr.lock", "asmr.reuse.lock", "asmr.toml",
+    )}
+    files[f"lib/{library.name}"] = directory / "release.a"
     for folder in ("include", "src", "licenses"):
         files.update({p.relative_to(ROOT).as_posix(): p
                       for p in (ROOT / folder).rglob("*") if p.is_file()})
@@ -103,7 +111,8 @@ def main():
     manifest = tomllib.loads((ROOT / "asmr.toml").read_text())
     for command in (["sync"], ["build", "--release"]):
         subprocess.run([asmr, *command], cwd=ROOT, check=True)
-    asset, data, entry = release(manifest)
+    with tempfile.TemporaryDirectory(prefix="asmr-release-archive-") as temporary:
+        asset, data, entry = release(manifest, Path(temporary))
     name = entry["name"]
     shard = f"{name[:2]}/{name[2:4]}/{name}"
     if args.registry_checkout:

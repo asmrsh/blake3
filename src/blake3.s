@@ -774,7 +774,7 @@ blake3_hash_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rs
     cmovbq	%r15, %rdx
     movq	%r14, %rdi
     movq	%rbx, %rsi
-    callq	*asmr_private_memcpy@GOTPCREL(%rip)
+    callq	*mem_memcpy@GOTPCREL(%rip)
 .LBB1_58:
     leaq	-40(%rbp), %rsp
     popq	%rbx
@@ -2576,7 +2576,7 @@ _RINvCs20BMoXMH99Z_6blake331compress_subtree_to_parent_nodeNtNtB2_4join10SerialJ
     jae	.LBB8_9
     movq	%r12, %rdi
     movq	%rbx, %rsi
-    callq	*asmr_private_memcpy@GOTPCREL(%rip)
+    callq	*mem_memcpy@GOTPCREL(%rip)
     cmpl	$2, %r13d
     ja	.LBB8_2
 .LBB8_8:
@@ -2654,7 +2654,7 @@ _RNvMsc_Cs20BMoXMH99Z_6blake3NtB5_10ChunkState6update:
     addq	%rbx, %rdi
     movq	%r14, %rsi
     movq	%r12, %rdx
-    callq	*asmr_private_memcpy@GOTPCREL(%rip)
+    callq	*mem_memcpy@GOTPCREL(%rip)
     movzbl	104(%rbx), %eax
     addb	%r12b, %al
     movb	%al, 104(%rbx)
@@ -2777,7 +2777,7 @@ _RNvMsc_Cs20BMoXMH99Z_6blake3NtB5_10ChunkState6update:
     addq	%rbx, %rdi
     movq	%r14, %rsi
     movq	%r12, %rdx
-    callq	*asmr_private_memcpy@GOTPCREL(%rip)
+    callq	*mem_memcpy@GOTPCREL(%rip)
     addb	%r12b, 104(%rbx)
     movq	%rbx, %rax
     addq	$8, %rsp
@@ -2855,7 +2855,7 @@ _RINvCs20BMoXMH99Z_6blake321compress_subtree_wideNtNtB2_4join10SerialJoinEB2_:
     leaq	384(%rsp), %rdi
     movl	$512, %edx
     xorl	%esi, %esi
-    callq	*asmr_private_memset@GOTPCREL(%rip)
+    callq	*mem_memset@GOTPCREL(%rip)
     cmpl	$54, %r12d
     movq	%r13, 88(%rsp)
     movq	%r14, 56(%rsp)
@@ -9573,24 +9573,3 @@ _RNvNtNvNtCs20BMoXMH99Z_6blake38platform14sse41_detected9has_sse417STORAGE.0:
 .Lsec_end7:
     .ident	"rustc version 1.100.0 (0ef1bc386 2026-11-09)"
     .section	".note.GNU-stack","",@progbits
-
-# SysV memcpy. The ABI guarantees the direction flag is clear.
-.section .text.asmr_memcpy,"ax",@progbits
-.type asmr_private_memcpy,@function
-asmr_private_memcpy:
-    movq %rdi, %rax
-    movq %rdx, %rcx
-    rep movsb
-    ret
-.size asmr_private_memcpy, .-asmr_private_memcpy
-# SysV memset. The ABI guarantees the direction flag is clear.
-.section .text.asmr_memset,"ax",@progbits
-.type asmr_private_memset,@function
-asmr_private_memset:
-    movq %rdi, %r8
-    movl %esi, %eax
-    movq %rdx, %rcx
-    rep stosb
-    movq %r8, %rax
-    ret
-.size asmr_private_memset, .-asmr_private_memset
