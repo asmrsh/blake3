@@ -125,7 +125,7 @@ blake3_hash: # asmr-api: in: rdi, rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi, r
     leaq	.Lanon.84a8b36a19b57ca034c37106ddfd02a6.21(%rip), %rcx
     leaq	64(%rsp), %rdi
     xorl	%r8d, %r8d
-    callq	_RINvCs20BMoXMH99Z_6blake316hash_all_at_onceNtNtB2_4join10SerialJoinEB2_
+    callq	.Lrust_blake3_hash_all_at_once
     movaps	128(%rsp), %xmm0
     movaps	144(%rsp), %xmm1
     movaps	%xmm1, 48(%rsp)
@@ -142,7 +142,7 @@ blake3_hash: # asmr-api: in: rdi, rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi, r
     leaq	32(%rsp), %rdi
     leaq	64(%rsp), %rsi
     xorl	%ecx, %ecx
-    callq	_RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
+    callq	.Lrust_sse41_compress_in_place
     jmp	.LBB0_5
 .LBB0_1:
     testl	%edx, %edx
@@ -152,7 +152,7 @@ blake3_hash: # asmr-api: in: rdi, rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi, r
     leaq	32(%rsp), %rdi
     leaq	64(%rsp), %rsi
     xorl	%ecx, %ecx
-    callq	_RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
+    callq	.Lrust_portable_compress_in_place
     jmp	.LBB0_5
 .LBB0_3:
     movzbl	%cl, %edx
@@ -160,7 +160,7 @@ blake3_hash: # asmr-api: in: rdi, rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi, r
     leaq	32(%rsp), %rdi
     leaq	64(%rsp), %rsi
     xorl	%ecx, %ecx
-    callq	_RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
+    callq	.Lrust_sse2_compress_in_place
 .LBB0_5:
     movaps	32(%rsp), %xmm0
     movaps	48(%rsp), %xmm1
@@ -284,7 +284,7 @@ blake3_hash_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rs
     leaq	256(%rsp), %rdi
     movq	%r12, %rsi
     movq	%r15, %rdx
-    callq	_RNvMsc_Cs20BMoXMH99Z_6blake3NtB5_10ChunkState6update
+    callq	.Lrust_chunkstate_update
     cmpb	$0, 361(%rsp)
     sete	%al
     orb	362(%rsp), %al
@@ -320,7 +320,7 @@ blake3_hash_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rs
     jae	.LBB1_23
     leaq	544(%rsp), %rdi
     leaq	64(%rsp), %rsi
-    callq	_RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
+    callq	.Lrust_sse41_compress_in_place
     jmp	.LBB1_27
     .p2align	4
 .LBB1_18:
@@ -334,10 +334,10 @@ blake3_hash_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rs
     movq	%r15, %rdx
     leaq	704(%rsp), %rcx
     movq	%rbx, %r8
-    callq	_RINvCs20BMoXMH99Z_6blake331compress_subtree_to_parent_nodeNtNtB2_4join10SerialJoinEB2_
+    callq	.Lrust_blake3_compress_subtree_to_parent_node
     movq	672(%rsp), %rsi
     movq	%r14, %rdi
-    callq	_RNvMsf_Cs20BMoXMH99Z_6blake3NtB5_6Hasher14merge_cv_stack
+    callq	.Lrust_hasher_merge_cv_stack
     movl	744(%rsp), %eax
     cmpq	$55, %rax
     jae	.LBB1_61
@@ -354,7 +354,7 @@ blake3_hash_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rs
     shrq	$11, %rsi
     addq	672(%rsp), %rsi
     movq	%r14, %rdi
-    callq	_RNvMsf_Cs20BMoXMH99Z_6blake3NtB5_6Hasher14merge_cv_stack
+    callq	.Lrust_hasher_merge_cv_stack
     movl	744(%rsp), %eax
     cmpq	$55, %rax
     jae	.LBB1_61
@@ -372,11 +372,11 @@ blake3_hash_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rs
     cmpl	$1, %esi
     jne	.LBB1_24
     leaq	64(%rsp), %rsi
-    callq	_RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
+    callq	.Lrust_sse2_compress_in_place
     jmp	.LBB1_27
 .LBB1_24:
     leaq	64(%rsp), %rsi
-    callq	_RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
+    callq	.Lrust_portable_compress_in_place
 .LBB1_27:
     movaps	544(%rsp), %xmm0
     movaps	%xmm0, 240(%rsp)
@@ -384,7 +384,7 @@ blake3_hash_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rs
     movaps	%xmm0, 496(%rsp)
     leaq	576(%rsp), %rdi
     movq	%rbx, %rsi
-    callq	_RNvMsf_Cs20BMoXMH99Z_6blake3NtB5_6Hasher14merge_cv_stack
+    callq	.Lrust_hasher_merge_cv_stack
     movl	744(%rsp), %eax
     cmpq	$55, %rax
     jae	.LBB1_61
@@ -416,10 +416,10 @@ blake3_hash_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rs
     leaq	576(%rsp), %rbx
     movq	%rbx, %rdi
     movq	%r12, %rsi
-    callq	_RNvMsc_Cs20BMoXMH99Z_6blake3NtB5_10ChunkState6update
+    callq	.Lrust_chunkstate_update
     movq	672(%rsp), %rsi
     movq	%rbx, %rdi
-    callq	_RNvMsf_Cs20BMoXMH99Z_6blake3NtB5_6Hasher14merge_cv_stack
+    callq	.Lrust_hasher_merge_cv_stack
 .LBB1_11:
     cmpq	$0, 736(%rsp)
     jne	.LBB1_60
@@ -484,7 +484,7 @@ blake3_hash_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rs
     movzbl	%dil, %r8d
     leaq	256(%rsp), %rdi
     leaq	64(%rsp), %rsi
-    callq	_RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
+    callq	.Lrust_sse41_compress_in_place
     jmp	.LBB1_41
 .LBB1_8:
     movq	%r13, %rdx
@@ -523,7 +523,7 @@ blake3_hash_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rs
     movzbl	%dil, %r8d
     leaq	256(%rsp), %rdi
     leaq	64(%rsp), %rsi
-    callq	_RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
+    callq	.Lrust_portable_compress_in_place
     jmp	.LBB1_41
 .LBB1_33:
     leaq	-2(%rsi), %r15
@@ -581,13 +581,13 @@ blake3_hash_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rs
     jb	.LBB1_37
 .LBB1_59:
     movq	%rbx, %rdi
-    callq	_RNvNtCs8uuN1nrGffB_4core9panicking18panic_bounds_check
+    callq	.Lrust_panicking_panic_bounds_check
 .LBB1_39:
     movzbl	%al, %edx
     movzbl	%dil, %r8d
     leaq	256(%rsp), %rdi
     leaq	64(%rsp), %rsi
-    callq	_RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
+    callq	.Lrust_sse2_compress_in_place
 .LBB1_41:
     movaps	256(%rsp), %xmm0
     movaps	272(%rsp), %xmm1
@@ -624,7 +624,7 @@ blake3_hash_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rs
     movl	$64, %edx
     xorl	%ecx, %ecx
     movl	%r14d, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
+    callq	.Lrust_sse41_compress_in_place
 .LBB1_48:
     decq	%rbx
     movaps	256(%rsp), %xmm0
@@ -663,7 +663,7 @@ blake3_hash_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rs
     movl	$64, %edx
     xorl	%ecx, %ecx
     movl	%r14d, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
+    callq	.Lrust_sse2_compress_in_place
     jmp	.LBB1_48
     .p2align	4
 .LBB1_45:
@@ -672,7 +672,7 @@ blake3_hash_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rs
     movl	$64, %edx
     xorl	%ecx, %ecx
     movl	%r14d, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
+    callq	.Lrust_portable_compress_in_place
     jmp	.LBB1_48
 .LBB1_49:
     movaps	176(%rsp), %xmm0
@@ -735,7 +735,7 @@ blake3_hash_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rs
     leaq	256(%rsp), %rcx
     movl	%r15d, %r8d
     movq	%rbx, %r9
-    callq	_RNvMNtCs20BMoXMH99Z_6blake38platformNtB2_8Platform12compress_xof
+    callq	.Lrust_platform_compress_xof
     movups	64(%rsp), %xmm0
     movups	80(%rsp), %xmm1
     movups	96(%rsp), %xmm2
@@ -768,7 +768,7 @@ blake3_hash_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rs
     leaq	64(%rsp), %rbx
     leaq	256(%rsp), %rcx
     movq	%rbx, %rdi
-    callq	_RNvMNtCs20BMoXMH99Z_6blake38platformNtB2_8Platform12compress_xof
+    callq	.Lrust_platform_compress_xof
     cmpq	$64, %r15
     movl	$64, %edx
     cmovbq	%r15, %rdx
@@ -790,14 +790,14 @@ blake3_hash_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rs
     xorl	%edi, %edi
     movq	%r15, %rsi
     movq	%r13, %rdx
-    callq	_RNvNtNtCs8uuN1nrGffB_4core5slice5index16slice_index_fail
+    callq	.Lrust_index_slice_index_fail
 .LBB1_31:
     movq	%r15, %rdi
     movq	%r13, %rsi
     movq	%r13, %rdx
-    callq	_RNvNtNtCs8uuN1nrGffB_4core5slice5index16slice_index_fail
+    callq	.Lrust_index_slice_index_fail
 .LBB1_2:
-    callq	_RNvNvNtNvNtCs20BMoXMH99Z_6blake38platform13avx2_detected8has_avx28init_get10init_inner
+    callq	.Lrust_init_get_init_inner
     testb	%al, %al
     je	.LBB1_3
     jmp	.LBB1_7
@@ -838,10 +838,10 @@ blake3_hash_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rs
     movb	%bl, _RNvNtNvNtCs20BMoXMH99Z_6blake38platform14sse41_detected9has_sse417STORAGE.0(%rip)
     jmp	.LBB1_6
 .LBB1_61:
-    callq	_RNvNtCs8uuN1nrGffB_4core6result13unwrap_failed
+    callq	.Lrust_result_unwrap_failed
 .LBB1_64:
     movq	%r15, %rdi
-    callq	_RNvNtCs8uuN1nrGffB_4core9panicking18panic_bounds_check
+    callq	.Lrust_panicking_panic_bounds_check
 .Lfunc_end1:
     .size	blake3_hash_xof, .Lfunc_end1-blake3_hash_xof
     .cfi_endproc
@@ -871,7 +871,7 @@ blake3_keyed_hash: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, 
     leaq	32(%rsp), %rcx
     movq	%rax, %rdx
     movl	$16, %r8d
-    callq	_RINvCs20BMoXMH99Z_6blake316hash_all_at_onceNtNtB2_4join10SerialJoinEB2_
+    callq	.Lrust_blake3_hash_all_at_once
     movaps	128(%rsp), %xmm0
     movaps	144(%rsp), %xmm1
     movaps	%xmm1, 16(%rsp)
@@ -888,7 +888,7 @@ blake3_keyed_hash: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, 
     movq	%rsp, %rdi
     leaq	64(%rsp), %rsi
     xorl	%ecx, %ecx
-    callq	_RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
+    callq	.Lrust_sse41_compress_in_place
     jmp	.LBB2_5
 .LBB2_1:
     testl	%edx, %edx
@@ -898,7 +898,7 @@ blake3_keyed_hash: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, 
     movq	%rsp, %rdi
     leaq	64(%rsp), %rsi
     xorl	%ecx, %ecx
-    callq	_RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
+    callq	.Lrust_portable_compress_in_place
     jmp	.LBB2_5
 .LBB2_3:
     movzbl	%cl, %edx
@@ -906,7 +906,7 @@ blake3_keyed_hash: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, 
     movq	%rsp, %rdi
     leaq	64(%rsp), %rsi
     xorl	%ecx, %ecx
-    callq	_RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
+    callq	.Lrust_sse2_compress_in_place
 .LBB2_5:
     movaps	(%rsp), %xmm0
     movaps	16(%rsp), %xmm1
@@ -924,6 +924,7 @@ blake3_keyed_hash: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, 
     .section	.text._RINvCs20BMoXMH99Z_6blake316hash_all_at_onceNtNtB2_4join10SerialJoinEB2_,"ax",@progbits
     .p2align	4
     .type	_RINvCs20BMoXMH99Z_6blake316hash_all_at_onceNtNtB2_4join10SerialJoinEB2_,@function
+.Lrust_blake3_hash_all_at_once:
 _RINvCs20BMoXMH99Z_6blake316hash_all_at_onceNtNtB2_4join10SerialJoinEB2_:
     .cfi_startproc
     pushq	%rbp
@@ -977,7 +978,7 @@ _RINvCs20BMoXMH99Z_6blake316hash_all_at_onceNtNtB2_4join10SerialJoinEB2_:
     movb	%r8b, 170(%rsp)
     movb	%r14b, 171(%rsp)
     leaq	64(%rsp), %rdi
-    callq	_RNvMsc_Cs20BMoXMH99Z_6blake3NtB5_10ChunkState6update
+    callq	.Lrust_chunkstate_update
     cmpb	$0, 169(%rsp)
     sete	%r15b
     orb	170(%rsp), %r15b
@@ -1007,7 +1008,7 @@ _RINvCs20BMoXMH99Z_6blake316hash_all_at_onceNtNtB2_4join10SerialJoinEB2_:
     movq	%rcx, %r12
     xorl	%r8d, %r8d
     movl	%r15d, %r9d
-    callq	_RINvCs20BMoXMH99Z_6blake331compress_subtree_to_parent_nodeNtNtB2_4join10SerialJoinEB2_
+    callq	.Lrust_blake3_compress_subtree_to_parent_node
     orb	$4, %r15b
     movups	(%r12), %xmm0
     movups	16(%r12), %xmm1
@@ -1034,7 +1035,7 @@ _RINvCs20BMoXMH99Z_6blake316hash_all_at_onceNtNtB2_4join10SerialJoinEB2_:
     movq	%rcx, %r13
     movq	%rsi, %r12
     movl	%r8d, %r15d
-    callq	_RNvNvNtNvNtCs20BMoXMH99Z_6blake38platform13avx2_detected8has_avx28init_get10init_inner
+    callq	.Lrust_init_get_init_inner
     movl	%r15d, %r8d
     movq	%r12, %rsi
     movq	%r13, %rcx
@@ -1086,6 +1087,7 @@ _RINvCs20BMoXMH99Z_6blake316hash_all_at_onceNtNtB2_4join10SerialJoinEB2_:
     .section	.text._RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place,"ax",@progbits
     .p2align	4
     .type	_RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place,@function
+.Lrust_portable_compress_in_place:
 _RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place:
     .cfi_startproc
     pushq	%rbp
@@ -1568,6 +1570,7 @@ _RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place:
     .section	.text._RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place,"ax",@progbits
     .p2align	4
     .type	_RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place,@function
+.Lrust_sse2_compress_in_place:
 _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place:
     .cfi_startproc
     movdqu	(%rdi), %xmm2
@@ -2010,6 +2013,7 @@ _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place:
     .section	.text._RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place,"ax",@progbits
     .p2align	4
     .type	_RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place,@function
+.Lrust_sse41_compress_in_place:
 _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place:
     .cfi_startproc
     movdqu	(%rdi), %xmm2
@@ -2408,6 +2412,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place:
     .section	.text.unlikely._RNvNvNtNvNtCs20BMoXMH99Z_6blake38platform13avx2_detected8has_avx28init_get10init_inner,"ax",@progbits
     .p2align	4
     .type	_RNvNvNtNvNtCs20BMoXMH99Z_6blake38platform13avx2_detected8has_avx28init_get10init_inner,@function
+.Lrust_init_get_init_inner:
 _RNvNvNtNvNtCs20BMoXMH99Z_6blake38platform13avx2_detected8has_avx28init_get10init_inner:
     .cfi_startproc
     pushq	%rbp
@@ -2476,6 +2481,7 @@ _RNvNvNtNvNtCs20BMoXMH99Z_6blake38platform13avx2_detected8has_avx28init_get10ini
     .section	.text._RINvCs20BMoXMH99Z_6blake331compress_subtree_to_parent_nodeNtNtB2_4join10SerialJoinEB2_,"ax",@progbits
     .p2align	4
     .type	_RINvCs20BMoXMH99Z_6blake331compress_subtree_to_parent_nodeNtNtB2_4join10SerialJoinEB2_,@function
+.Lrust_blake3_compress_subtree_to_parent_node:
 _RINvCs20BMoXMH99Z_6blake331compress_subtree_to_parent_nodeNtNtB2_4join10SerialJoinEB2_:
     .cfi_startproc
     pushq	%rbp
@@ -2531,7 +2537,7 @@ _RINvCs20BMoXMH99Z_6blake331compress_subtree_to_parent_nodeNtNtB2_4join10SerialJ
     .cfi_adjust_cfa_offset 8
     pushq	%r10
     .cfi_adjust_cfa_offset 8
-    callq	_RINvCs20BMoXMH99Z_6blake321compress_subtree_wideNtNtB2_4join10SerialJoinEB2_
+    callq	.Lrust_blake3_compress_subtree_wide
     addq	$16, %rsp
     .cfi_adjust_cfa_offset -16
     xorps	%xmm0, %xmm0
@@ -2610,12 +2616,12 @@ _RINvCs20BMoXMH99Z_6blake331compress_subtree_to_parent_nodeNtNtB2_4join10SerialJ
 .LBB8_5:
     movl	$256, %edx
     xorl	%edi, %edi
-    callq	_RNvNtNtCs8uuN1nrGffB_4core5slice5index16slice_index_fail
+    callq	.Lrust_index_slice_index_fail
 .LBB8_9:
     movq	%rdx, %rsi
     movl	$128, %edx
     xorl	%edi, %edi
-    callq	_RNvNtNtCs8uuN1nrGffB_4core5slice5index16slice_index_fail
+    callq	.Lrust_index_slice_index_fail
 .Lfunc_end8:
     .size	_RINvCs20BMoXMH99Z_6blake331compress_subtree_to_parent_nodeNtNtB2_4join10SerialJoinEB2_, .Lfunc_end8-_RINvCs20BMoXMH99Z_6blake331compress_subtree_to_parent_nodeNtNtB2_4join10SerialJoinEB2_
     .cfi_endproc
@@ -2623,6 +2629,7 @@ _RINvCs20BMoXMH99Z_6blake331compress_subtree_to_parent_nodeNtNtB2_4join10SerialJ
     .section	.text._RNvMsc_Cs20BMoXMH99Z_6blake3NtB5_10ChunkState6update,"ax",@progbits
     .p2align	4
     .type	_RNvMsc_Cs20BMoXMH99Z_6blake3NtB5_10ChunkState6update,@function
+.Lrust_chunkstate_update:
 _RNvMsc_Cs20BMoXMH99Z_6blake3NtB5_10ChunkState6update:
     .cfi_startproc
     pushq	%r15
@@ -2673,7 +2680,7 @@ _RNvMsc_Cs20BMoXMH99Z_6blake3NtB5_10ChunkState6update:
     jae	.LBB9_10
     movq	%rbx, %rsi
     movl	$64, %edx
-    callq	_RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
+    callq	.Lrust_sse41_compress_in_place
     jmp	.LBB9_14
 .LBB9_3:
     xorl	%r15d, %r15d
@@ -2683,11 +2690,11 @@ _RNvMsc_Cs20BMoXMH99Z_6blake3NtB5_10ChunkState6update:
     cmpl	$1, %edx
     jne	.LBB9_11
     movl	$64, %edx
-    callq	_RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
+    callq	.Lrust_sse2_compress_in_place
     jmp	.LBB9_14
 .LBB9_11:
     movl	$64, %edx
-    callq	_RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
+    callq	.Lrust_portable_compress_in_place
 .LBB9_14:
     movb	$0, 104(%rbx)
     xorps	%xmm0, %xmm0
@@ -2715,7 +2722,7 @@ _RNvMsc_Cs20BMoXMH99Z_6blake3NtB5_10ChunkState6update:
     movq	%r12, %rdi
     movq	%r14, %rsi
     movl	$64, %edx
-    callq	_RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
+    callq	.Lrust_sse41_compress_in_place
     movzbl	105(%rbx), %eax
     incb	%al
     movb	%al, 105(%rbx)
@@ -2737,7 +2744,7 @@ _RNvMsc_Cs20BMoXMH99Z_6blake3NtB5_10ChunkState6update:
     movq	%r12, %rdi
     movq	%r14, %rsi
     movl	$64, %edx
-    callq	_RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
+    callq	.Lrust_portable_compress_in_place
     movzbl	105(%rbx), %eax
     incb	%al
     movb	%al, 105(%rbx)
@@ -2756,7 +2763,7 @@ _RNvMsc_Cs20BMoXMH99Z_6blake3NtB5_10ChunkState6update:
     movq	%r12, %rdi
     movq	%r14, %rsi
     movl	$64, %edx
-    callq	_RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
+    callq	.Lrust_sse2_compress_in_place
     movzbl	105(%rbx), %eax
     incb	%al
     movb	%al, 105(%rbx)
@@ -2795,7 +2802,7 @@ _RNvMsc_Cs20BMoXMH99Z_6blake3NtB5_10ChunkState6update:
     .cfi_def_cfa_offset 48
     movl	$64, %esi
     movl	$64, %edx
-    callq	_RNvNtNtCs8uuN1nrGffB_4core5slice5index16slice_index_fail
+    callq	.Lrust_index_slice_index_fail
 .Lfunc_end9:
     .size	_RNvMsc_Cs20BMoXMH99Z_6blake3NtB5_10ChunkState6update, .Lfunc_end9-_RNvMsc_Cs20BMoXMH99Z_6blake3NtB5_10ChunkState6update
     .cfi_endproc
@@ -2803,6 +2810,7 @@ _RNvMsc_Cs20BMoXMH99Z_6blake3NtB5_10ChunkState6update:
     .section	.text._RINvCs20BMoXMH99Z_6blake321compress_subtree_wideNtNtB2_4join10SerialJoinEB2_,"ax",@progbits
     .p2align	4
     .type	_RINvCs20BMoXMH99Z_6blake321compress_subtree_wideNtNtB2_4join10SerialJoinEB2_,@function
+.Lrust_blake3_compress_subtree_wide:
 _RINvCs20BMoXMH99Z_6blake321compress_subtree_wideNtNtB2_4join10SerialJoinEB2_:
     .cfi_startproc
     pushq	%rbp
@@ -2968,7 +2976,7 @@ _RINvCs20BMoXMH99Z_6blake321compress_subtree_wideNtNtB2_4join10SerialJoinEB2_:
     movl	$64, %edx
     movq	%rbx, %rcx
     movl	56(%rsp), %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
+    callq	.Lrust_portable_compress_in_place
     leaq	64(%r15), %rsi
     b3_compress_block %r14, %rbx, %r12d, _RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
     leaq	128(%r15), %rsi
@@ -3003,7 +3011,7 @@ _RINvCs20BMoXMH99Z_6blake321compress_subtree_wideNtNtB2_4join10SerialJoinEB2_:
     movl	$64, %edx
     movq	%rbx, %rcx
     movl	48(%rsp), %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
+    callq	.Lrust_portable_compress_in_place
     movq	64(%rsp), %rsi
     movaps	128(%rsp), %xmm0
     movq	16(%rbp), %rax
@@ -3023,7 +3031,7 @@ _RINvCs20BMoXMH99Z_6blake321compress_subtree_wideNtNtB2_4join10SerialJoinEB2_:
     movq	%r11, %rcx
     movq	16(%rbp), %r9
     pushq	%r10
-    callq	_RINvNtCs20BMoXMH99Z_6blake35sse419hash_manyKj400_EB4_
+    callq	.Lrust_sse41_hash_many
     jmp	.LBB10_24
 .LBB10_23:
     subq	$8, %rsp
@@ -3064,7 +3072,7 @@ _RINvCs20BMoXMH99Z_6blake321compress_subtree_wideNtNtB2_4join10SerialJoinEB2_:
     pushq	$2
     pushq	$1
     movq	%r11, %r14
-    callq	_RNvNtCs20BMoXMH99Z_6blake34sse25hash4
+    callq	.Lrust_sse2_hash4
     movq	%r14, %r11
     movq	72(%rsp), %r10
     addq	$32, %rsp
@@ -3101,7 +3109,7 @@ _RINvCs20BMoXMH99Z_6blake321compress_subtree_wideNtNtB2_4join10SerialJoinEB2_:
     movl	%r14d, %r9d
     pushq	%rax
     pushq	%r10
-    callq	_RINvCs20BMoXMH99Z_6blake321compress_subtree_wideNtNtB2_4join10SerialJoinEB2_
+    callq	.Lrust_blake3_compress_subtree_wide
     addq	$16, %rsp
     movq	%rax, %r15
     movq	56(%rsp), %rdi
@@ -3112,7 +3120,7 @@ _RINvCs20BMoXMH99Z_6blake321compress_subtree_wideNtNtB2_4join10SerialJoinEB2_:
     movl	%r14d, %r9d
     pushq	%r12
     pushq	56(%rsp)
-    callq	_RINvCs20BMoXMH99Z_6blake321compress_subtree_wideNtNtB2_4join10SerialJoinEB2_
+    callq	.Lrust_blake3_compress_subtree_wide
     addq	$16, %rsp
     cmpq	$1, %r15
     jne	.LBB10_55
@@ -3175,7 +3183,7 @@ _RINvCs20BMoXMH99Z_6blake321compress_subtree_wideNtNtB2_4join10SerialJoinEB2_:
     movl	$8, %ecx
     cmpl	$8192, %r15d
     je	.LBB10_9
-    callq	_RNvNtCs8uuN1nrGffB_4core6result13unwrap_failed
+    callq	.Lrust_result_unwrap_failed
 .LBB10_20:
     movq	%r15, %r14
 .LBB10_15:
@@ -3215,7 +3223,7 @@ _RINvCs20BMoXMH99Z_6blake321compress_subtree_wideNtNtB2_4join10SerialJoinEB2_:
     movl	$64, %edx
     movq	%r13, %rcx
     movl	96(%rsp), %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
+    callq	.Lrust_sse2_compress_in_place
     leaq	64(%r15), %rsi
     b3_compress_block %r12, %r13, %r14d, _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
     leaq	128(%r15), %rsi
@@ -3250,7 +3258,7 @@ _RINvCs20BMoXMH99Z_6blake321compress_subtree_wideNtNtB2_4join10SerialJoinEB2_:
     movl	$64, %edx
     movq	%r13, %rcx
     movl	108(%rsp), %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
+    callq	.Lrust_sse2_compress_in_place
     movq	48(%rsp), %rdi
     movq	56(%rsp), %r11
     movq	40(%rsp), %r10
@@ -3290,7 +3298,7 @@ _RINvCs20BMoXMH99Z_6blake321compress_subtree_wideNtNtB2_4join10SerialJoinEB2_:
     movl	104(%rsp), %eax
     movb	%al, 491(%rsp)
     leaq	384(%rsp), %rdi
-    callq	_RNvMsc_Cs20BMoXMH99Z_6blake3NtB5_10ChunkState6update
+    callq	.Lrust_chunkstate_update
     cmpb	$0, 489(%rsp)
     sete	%al
     orb	490(%rsp), %al
@@ -3321,7 +3329,7 @@ _RINvCs20BMoXMH99Z_6blake321compress_subtree_wideNtNtB2_4join10SerialJoinEB2_:
     jae	.LBB10_38
     leaq	128(%rsp), %rsi
     movq	%rbx, %rdi
-    callq	_RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
+    callq	.Lrust_sse41_compress_in_place
     jmp	.LBB10_42
 .LBB10_26:
     movq	112(%rsp), %r14
@@ -3331,12 +3339,12 @@ _RINvCs20BMoXMH99Z_6blake321compress_subtree_wideNtNtB2_4join10SerialJoinEB2_:
     jne	.LBB10_39
     leaq	128(%rsp), %rsi
     movq	%rbx, %rdi
-    callq	_RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
+    callq	.Lrust_sse2_compress_in_place
     jmp	.LBB10_42
 .LBB10_39:
     leaq	128(%rsp), %rsi
     movq	%rbx, %rdi
-    callq	_RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
+    callq	.Lrust_portable_compress_in_place
 .LBB10_42:
     movl	%r14d, %edi
     shll	$5, %edi
@@ -3365,22 +3373,22 @@ _RINvCs20BMoXMH99Z_6blake321compress_subtree_wideNtNtB2_4join10SerialJoinEB2_:
     retq
 .LBB10_57:
     .cfi_def_cfa %rbp, 16
-    callq	_RNvNtCs8uuN1nrGffB_4core9panicking9panic_fmt
+    callq	.Lrust_panicking_panic_fmt
 .LBB10_60:
     movl	$512, %edx
     xorl	%edi, %edi
-    callq	_RNvNtNtCs8uuN1nrGffB_4core5slice5index16slice_index_fail
+    callq	.Lrust_index_slice_index_fail
 .LBB10_58:
     movq	%rsi, %rdx
-    callq	_RNvNtNtCs8uuN1nrGffB_4core5slice5index16slice_index_fail
+    callq	.Lrust_index_slice_index_fail
 .LBB10_59:
     movl	$32, %esi
     xorl	%edi, %edi
-    callq	_RNvNtNtCs8uuN1nrGffB_4core5slice5index16slice_index_fail
+    callq	.Lrust_index_slice_index_fail
 .LBB10_50:
     movl	$64, %esi
     xorl	%edi, %edi
-    callq	_RNvNtNtCs8uuN1nrGffB_4core5slice5index16slice_index_fail
+    callq	.Lrust_index_slice_index_fail
 .Lfunc_end10:
     .size	_RINvCs20BMoXMH99Z_6blake321compress_subtree_wideNtNtB2_4join10SerialJoinEB2_, .Lfunc_end10-_RINvCs20BMoXMH99Z_6blake321compress_subtree_wideNtNtB2_4join10SerialJoinEB2_
     .cfi_endproc
@@ -3484,7 +3492,7 @@ _RNvCs20BMoXMH99Z_6blake325compress_parents_parallel:
     movl	$64, %edx
     xorl	%ecx, %ecx
     movl	%ebp, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
+    callq	.Lrust_portable_compress_in_place
     movaps	32(%rsp), %xmm0
     movq	8(%rsp), %rax
     movups	%xmm0, (%rax,%r15,4)
@@ -3536,7 +3544,7 @@ _RNvCs20BMoXMH99Z_6blake325compress_parents_parallel:
     .cfi_adjust_cfa_offset 8
     pushq	$0
     .cfi_adjust_cfa_offset 8
-    callq	_RNvNtCs20BMoXMH99Z_6blake34sse25hash4
+    callq	.Lrust_sse2_hash4
     addq	$32, %rsp
     .cfi_adjust_cfa_offset -32
     addq	$-4, %r15
@@ -3572,7 +3580,7 @@ _RNvCs20BMoXMH99Z_6blake325compress_parents_parallel:
     movl	$64, %edx
     xorl	%ecx, %ecx
     movl	%r14d, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
+    callq	.Lrust_sse2_compress_in_place
     movaps	32(%rsp), %xmm0
     movaps	48(%rsp), %xmm1
     movups	%xmm1, 16(%rbx,%r15,4)
@@ -3650,14 +3658,14 @@ _RNvCs20BMoXMH99Z_6blake325compress_parents_parallel:
     movl	$8, %edx
     cmpl	$512, %r11d
     je	.LBB11_5
-    callq	_RNvNtCs8uuN1nrGffB_4core6result13unwrap_failed
+    callq	.Lrust_result_unwrap_failed
 .LBB11_36:
     movq	%rsi, %rdx
-    callq	_RNvNtNtCs8uuN1nrGffB_4core5slice5index16slice_index_fail
+    callq	.Lrust_index_slice_index_fail
 .LBB11_37:
     movl	$32, %esi
     xorl	%edi, %edi
-    callq	_RNvNtNtCs8uuN1nrGffB_4core5slice5index16slice_index_fail
+    callq	.Lrust_index_slice_index_fail
 .LBB11_38:
     movq	%rcx, %rdi
     callq	_RNvNvNtCs8uuN1nrGffB_4core5slice20copy_from_slice_impl17len_mismatch_fail
@@ -3702,6 +3710,7 @@ _RNvCs20BMoXMH99Z_6blake325compress_parents_parallel:
     .section	.text._RNvNtCs20BMoXMH99Z_6blake34sse25hash4,"ax",@progbits
     .p2align	4
     .type	_RNvNtCs20BMoXMH99Z_6blake34sse25hash4,@function
+.Lrust_sse2_hash4:
 _RNvNtCs20BMoXMH99Z_6blake34sse25hash4:
     .cfi_startproc
     pushq	%rbp
@@ -4876,7 +4885,7 @@ _RINvNtCs20BMoXMH99Z_6blake35sse419hash_manyKj40_EB4_:
     .cfi_adjust_cfa_offset 8
     pushq	$0
     .cfi_adjust_cfa_offset 8
-    callq	_RNvNtCs20BMoXMH99Z_6blake35sse415hash4
+    callq	.Lrust_sse41_hash4
     addq	$32, %rsp
     .cfi_adjust_cfa_offset -32
     addq	$-4, %r13
@@ -4907,7 +4916,7 @@ _RINvNtCs20BMoXMH99Z_6blake35sse419hash_manyKj40_EB4_:
     movl	$64, %edx
     xorl	%ecx, %ecx
     movl	%ebp, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
+    callq	.Lrust_sse41_compress_in_place
     movaps	16(%rsp), %xmm0
     movaps	32(%rsp), %xmm1
     movups	%xmm1, 16(%r14,%r13,4)
@@ -4983,7 +4992,7 @@ _RINvNtCs20BMoXMH99Z_6blake34avx29hash_manyKj40_EB4_:
     .cfi_adjust_cfa_offset 8
     pushq	$0
     .cfi_adjust_cfa_offset 8
-    callq	_RNvNtCs20BMoXMH99Z_6blake34avx25hash8
+    callq	.Lrust_avx2_hash8
     addq	$16, %rsp
     .cfi_adjust_cfa_offset -16
     addq	$64, %r12
@@ -5016,7 +5025,7 @@ _RINvNtCs20BMoXMH99Z_6blake34avx29hash_manyKj40_EB4_:
     .cfi_adjust_cfa_offset 8
     pushq	$0
     .cfi_adjust_cfa_offset 8
-    callq	_RNvNtCs20BMoXMH99Z_6blake35sse415hash4
+    callq	.Lrust_sse41_hash4
     addq	$32, %rsp
     .cfi_adjust_cfa_offset -32
     addq	$-4, %r13
@@ -5047,7 +5056,7 @@ _RINvNtCs20BMoXMH99Z_6blake34avx29hash_manyKj40_EB4_:
     xorl	%ecx, %ecx
     movl	%ebp, %r8d
     vzeroupper
-    callq	_RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
+    callq	.Lrust_sse41_compress_in_place
     vmovups	16(%rsp), %ymm0
     vmovups	%ymm0, (%r14,%r15,4)
     addq	$8, %r15
@@ -5138,6 +5147,7 @@ _RINvNtCs20BMoXMH99Z_6blake34avx29hash_manyKj40_EB4_:
     .section	.text._RNvNtCs20BMoXMH99Z_6blake35sse415hash4,"ax",@progbits
     .p2align	4
     .type	_RNvNtCs20BMoXMH99Z_6blake35sse415hash4,@function
+.Lrust_sse41_hash4:
 _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     .cfi_startproc
     pushq	%rbp
@@ -6266,6 +6276,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     .section	.text._RNvNtCs20BMoXMH99Z_6blake34avx25hash8,"ax",@progbits
     .p2align	4
     .type	_RNvNtCs20BMoXMH99Z_6blake34avx25hash8,@function
+.Lrust_avx2_hash8:
 _RNvNtCs20BMoXMH99Z_6blake34avx25hash8:
     .cfi_startproc
     pushq	%rbp
@@ -7579,6 +7590,7 @@ _RNvNtCs20BMoXMH99Z_6blake34avx25hash8:
     .section	.text._RINvNtCs20BMoXMH99Z_6blake35sse419hash_manyKj400_EB4_,"ax",@progbits
     .p2align	4
     .type	_RINvNtCs20BMoXMH99Z_6blake35sse419hash_manyKj400_EB4_,@function
+.Lrust_sse41_hash_many:
 _RINvNtCs20BMoXMH99Z_6blake35sse419hash_manyKj400_EB4_:
     .cfi_startproc
     pushq	%rbp
@@ -7633,7 +7645,7 @@ _RINvNtCs20BMoXMH99Z_6blake35sse419hash_manyKj400_EB4_:
     .cfi_adjust_cfa_offset 8
     pushq	$1
     .cfi_adjust_cfa_offset 8
-    callq	_RNvNtCs20BMoXMH99Z_6blake35sse415hash4
+    callq	.Lrust_sse41_hash4
     movq	%r12, %rdx
     addq	$32, %rsp
     .cfi_adjust_cfa_offset -32
@@ -7679,7 +7691,7 @@ _RINvNtCs20BMoXMH99Z_6blake35sse419hash_manyKj400_EB4_:
     movl	$64, %edx
     movq	%r14, %rcx
     movl	28(%rsp), %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
+    callq	.Lrust_sse41_compress_in_place
     leaq	64(%r15), %rsi
     b3_compress_block %r13, %r14, %ebp, _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
     leaq	128(%r15), %rsi
@@ -7714,7 +7726,7 @@ _RINvNtCs20BMoXMH99Z_6blake35sse419hash_manyKj400_EB4_:
     movl	$64, %edx
     movq	%r14, %rcx
     movl	12(%rsp), %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
+    callq	.Lrust_sse41_compress_in_place
     movq	16(%rsp), %rcx
     movq	32(%rsp), %rdx
     movq	40(%rsp), %r15
@@ -7793,7 +7805,7 @@ _RINvNtCs20BMoXMH99Z_6blake34avx29hash_manyKj400_EB4_:
     .cfi_adjust_cfa_offset 8
     pushq	$2
     .cfi_adjust_cfa_offset 8
-    callq	_RNvNtCs20BMoXMH99Z_6blake34avx25hash8
+    callq	.Lrust_avx2_hash8
     xorl	%esi, %esi
     movq	%r14, %rdi
     movq	%r12, %rdx
@@ -7812,7 +7824,7 @@ _RINvNtCs20BMoXMH99Z_6blake34avx29hash_manyKj400_EB4_:
     pushq	%r15
     .cfi_adjust_cfa_offset 8
     vzeroupper
-    callq	_RINvNtCs20BMoXMH99Z_6blake35sse419hash_manyKj400_EB4_
+    callq	.Lrust_sse41_hash_many
     addq	$24, %rsp
     .cfi_adjust_cfa_offset -24
     popq	%rbx
@@ -7856,6 +7868,7 @@ _RNvNtNtNtCs8uuN1nrGffB_4core9core_arch3x865xsave7__xgetbv:
     .section	.text._RNvMNtCs20BMoXMH99Z_6blake38platformNtB2_8Platform12compress_xof,"ax",@progbits
     .p2align	4
     .type	_RNvMNtCs20BMoXMH99Z_6blake38platformNtB2_8Platform12compress_xof,@function
+.Lrust_platform_compress_xof:
 _RNvMNtCs20BMoXMH99Z_6blake38platformNtB2_8Platform12compress_xof:
     .cfi_startproc
     pushq	%rbp
@@ -9230,6 +9243,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse4112compress_xof:
     .section	.text._RNvMsf_Cs20BMoXMH99Z_6blake3NtB5_6Hasher14merge_cv_stack,"ax",@progbits
     .p2align	4
     .type	_RNvMsf_Cs20BMoXMH99Z_6blake3NtB5_6Hasher14merge_cv_stack,@function
+.Lrust_hasher_merge_cv_stack:
 _RNvMsf_Cs20BMoXMH99Z_6blake3NtB5_6Hasher14merge_cv_stack:
     .cfi_startproc
     pushq	%rbp
@@ -9342,7 +9356,7 @@ _RNvMsf_Cs20BMoXMH99Z_6blake3NtB5_6Hasher14merge_cv_stack:
     movl	$64, %edx
     xorl	%ecx, %ecx
     movl	40(%rsp), %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
+    callq	.Lrust_sse41_compress_in_place
     jmp	.LBB22_8
     .p2align	4
 .LBB22_4:
@@ -9353,7 +9367,7 @@ _RNvMsf_Cs20BMoXMH99Z_6blake3NtB5_6Hasher14merge_cv_stack:
     movl	$64, %edx
     xorl	%ecx, %ecx
     movl	40(%rsp), %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
+    callq	.Lrust_portable_compress_in_place
     jmp	.LBB22_8
     .p2align	4
 .LBB22_6:
@@ -9362,7 +9376,7 @@ _RNvMsf_Cs20BMoXMH99Z_6blake3NtB5_6Hasher14merge_cv_stack:
     movl	$64, %edx
     xorl	%ecx, %ecx
     movl	40(%rsp), %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
+    callq	.Lrust_sse2_compress_in_place
 .LBB22_8:
     cmpq	$57, %r14
     jae	.LBB22_12
@@ -9389,7 +9403,7 @@ _RNvMsf_Cs20BMoXMH99Z_6blake3NtB5_6Hasher14merge_cv_stack:
     .cfi_def_cfa %rbp, 16
     callq	_RNvNtCs8uuN1nrGffB_4core6option13unwrap_failed
 .LBB22_12:
-    callq	_RNvNtCs8uuN1nrGffB_4core6result13unwrap_failed
+    callq	.Lrust_result_unwrap_failed
 .Lfunc_end22:
     .size	_RNvMsf_Cs20BMoXMH99Z_6blake3NtB5_6Hasher14merge_cv_stack, .Lfunc_end22-_RNvMsf_Cs20BMoXMH99Z_6blake3NtB5_6Hasher14merge_cv_stack
     .cfi_endproc
@@ -9404,7 +9418,7 @@ _RNvNtCs8uuN1nrGffB_4core9panicking19assert_failed_inner:
     movq	%rsp, %rbp
     .cfi_def_cfa_register %rbp
 .Ltmp0:
-    callq	_RNvNtCs8uuN1nrGffB_4core9panicking9panic_fmt
+    callq	.Lrust_panicking_panic_fmt
 .Ltmp1:
 .Lfunc_end23:
     .size	_RNvNtCs8uuN1nrGffB_4core9panicking19assert_failed_inner, .Lfunc_end23-_RNvNtCs8uuN1nrGffB_4core9panicking19assert_failed_inner
@@ -9413,6 +9427,7 @@ _RNvNtCs8uuN1nrGffB_4core9panicking19assert_failed_inner:
     .section	.text.unlikely._RNvNtCs8uuN1nrGffB_4core9panicking9panic_fmt,"ax",@progbits
     .p2align	4
     .type	_RNvNtCs8uuN1nrGffB_4core9panicking9panic_fmt,@function
+.Lrust_panicking_panic_fmt:
 _RNvNtCs8uuN1nrGffB_4core9panicking9panic_fmt:
     .cfi_startproc
     #APP
@@ -9445,6 +9460,7 @@ _RINvNtCs8uuN1nrGffB_4core9panicking13assert_failedyyEB4_:
     .section	.text.unlikely._RNvNtNtCs8uuN1nrGffB_4core5slice5index16slice_index_fail,"ax",@progbits
     .p2align	4
     .type	_RNvNtNtCs8uuN1nrGffB_4core5slice5index16slice_index_fail,@function
+.Lrust_index_slice_index_fail:
 _RNvNtNtCs8uuN1nrGffB_4core5slice5index16slice_index_fail:
     .cfi_startproc
     pushq	%rbp
@@ -9453,7 +9469,7 @@ _RNvNtNtCs8uuN1nrGffB_4core5slice5index16slice_index_fail:
     movq	%rsp, %rbp
     .cfi_def_cfa_register %rbp
 .Ltmp5:
-    callq	_RNvNtCs8uuN1nrGffB_4core9panicking9panic_fmt
+    callq	.Lrust_panicking_panic_fmt
 .Ltmp6:
 .Lfunc_end26:
     .size	_RNvNtNtCs8uuN1nrGffB_4core5slice5index16slice_index_fail, .Lfunc_end26-_RNvNtNtCs8uuN1nrGffB_4core5slice5index16slice_index_fail
@@ -9461,6 +9477,7 @@ _RNvNtNtCs8uuN1nrGffB_4core5slice5index16slice_index_fail:
 
     .section	.text.unlikely._RNvNtCs8uuN1nrGffB_4core9panicking18panic_bounds_check,"ax",@progbits
     .type	_RNvNtCs8uuN1nrGffB_4core9panicking18panic_bounds_check,@function
+.Lrust_panicking_panic_bounds_check:
 _RNvNtCs8uuN1nrGffB_4core9panicking18panic_bounds_check:
     .cfi_startproc
     pushq	%rbp
@@ -9469,7 +9486,7 @@ _RNvNtCs8uuN1nrGffB_4core9panicking18panic_bounds_check:
     movq	%rsp, %rbp
     .cfi_def_cfa_register %rbp
 .Ltmp7:
-    callq	_RNvNtCs8uuN1nrGffB_4core9panicking9panic_fmt
+    callq	.Lrust_panicking_panic_fmt
 .Ltmp8:
 .Lfunc_end27:
     .size	_RNvNtCs8uuN1nrGffB_4core9panicking18panic_bounds_check, .Lfunc_end27-_RNvNtCs8uuN1nrGffB_4core9panicking18panic_bounds_check
@@ -9486,7 +9503,7 @@ _RNvNtCs8uuN1nrGffB_4core6option13unwrap_failed:
     movq	%rsp, %rbp
     .cfi_def_cfa_register %rbp
 .Ltmp9:
-    callq	_RNvNtCs8uuN1nrGffB_4core6result13unwrap_failed
+    callq	.Lrust_result_unwrap_failed
 .Ltmp10:
 .Lfunc_end28:
     .size	_RNvNtCs8uuN1nrGffB_4core6option13unwrap_failed, .Lfunc_end28-_RNvNtCs8uuN1nrGffB_4core6option13unwrap_failed
@@ -9495,6 +9512,7 @@ _RNvNtCs8uuN1nrGffB_4core6option13unwrap_failed:
     .section	.text.unlikely._RNvNtCs8uuN1nrGffB_4core6result13unwrap_failed,"ax",@progbits
     .p2align	4
     .type	_RNvNtCs8uuN1nrGffB_4core6result13unwrap_failed,@function
+.Lrust_result_unwrap_failed:
 _RNvNtCs8uuN1nrGffB_4core6result13unwrap_failed:
     .cfi_startproc
     pushq	%rbp
@@ -9503,7 +9521,7 @@ _RNvNtCs8uuN1nrGffB_4core6result13unwrap_failed:
     movq	%rsp, %rbp
     .cfi_def_cfa_register %rbp
 .Ltmp11:
-    callq	_RNvNtCs8uuN1nrGffB_4core9panicking9panic_fmt
+    callq	.Lrust_panicking_panic_fmt
 .Ltmp12:
 .Lfunc_end29:
     .size	_RNvNtCs8uuN1nrGffB_4core6result13unwrap_failed, .Lfunc_end29-_RNvNtCs8uuN1nrGffB_4core6result13unwrap_failed
@@ -9520,7 +9538,7 @@ _RNvNvNtCs8uuN1nrGffB_4core5slice20copy_from_slice_impl17len_mismatch_fail:
     movq	%rsp, %rbp
     .cfi_def_cfa_register %rbp
 .Ltmp13:
-    callq	_RNvNtCs8uuN1nrGffB_4core9panicking9panic_fmt
+    callq	.Lrust_panicking_panic_fmt
 .Ltmp14:
 .Lfunc_end30:
     .size	_RNvNvNtCs8uuN1nrGffB_4core5slice20copy_from_slice_impl17len_mismatch_fail, .Lfunc_end30-_RNvNvNtCs8uuN1nrGffB_4core5slice20copy_from_slice_impl17len_mismatch_fail

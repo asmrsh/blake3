@@ -97,6 +97,7 @@ def main() -> None:
             [*command, "--comments", *rules],
             check=True,
         )
+        subprocess.run([*command, "--rust-call-aliases", "--only-rule", "rust_call_aliases"], check=True)
         candidate.replace(destination)
 
 
