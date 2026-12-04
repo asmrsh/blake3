@@ -57,3 +57,43 @@
     movl \flags, %r8d
     callq \compress
 .endm
+
+# Shuffle both vectors by the same byte mask, then XOR into the state.
+.macro b3_shuffled_xor value, scratch, mask, state
+    movdqa \value, \scratch
+    pshufb \mask, \scratch
+    pshufb \mask, \state
+    pxor \scratch, \state
+.endm
+
+# Load a shared byte-shuffle mask before shuffling and XORing two vectors.
+.macro b3_masked_xor table, mask, value, state
+    movdqa \table, \mask
+    pshufb \mask, \value
+    pshufb \mask, \state
+    pxor \value, \state
+.endm
+
+# Copy the scalar sum before mixing it into a rotated lane.
+.macro b3_copy_xor_rol word, sum, state, input, count
+    addl \word, \sum
+    movl \sum, \state
+    xorl \input, \state
+    roll $\count, \state
+.endm
+
+# Save a copy of the scalar sum before XORing it into a rotated lane.
+.macro b3_save_xor_rol word, sum, spill, state, count
+    addl \word, \sum
+    movl \sum, \spill
+    xorl \sum, \state
+    roll $\count, \state
+.endm
+
+# AVX XOR-rotate with the final OR operands in reverse order.
+.macro b3_vec_xor_rol_swapped_or a, b, mixed, shifted_right, right, left, result
+    vpxor \a, \b, \mixed
+    vpsrld $\right, \mixed, \shifted_right
+    vpslld $\left, \mixed, \mixed
+    vpor \mixed, \shifted_right, \result
+.endm

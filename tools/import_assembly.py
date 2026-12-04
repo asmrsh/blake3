@@ -83,6 +83,8 @@ def main() -> None:
     for name in (
         "b3_mix_half", "b3_add_xor_rol", "b3_vec_rol", "b3_vec_rol_left_first",
         "b3_add_shuffled_xor", "b3_vec_xor_rol", "b3_compress_block",
+        "b3_shuffled_xor", "b3_masked_xor", "b3_copy_xor_rol", "b3_save_xor_rol",
+        "b3_vec_xor_rol_swapped_or",
     ):
         rules.extend(["--only-rule", name])
     destination = pathlib.Path(destination)
