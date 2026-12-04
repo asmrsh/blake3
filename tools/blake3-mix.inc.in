@@ -97,3 +97,30 @@
     vpslld $\left, \mixed, \mixed
     vpor \mixed, \shifted_right, \result
 .endm
+
+# Add one or two packed inputs, then XOR the resulting sum into the state.
+.macro b3_vec_add_xor word, sum, state
+    paddd \word, \sum
+    pxor \sum, \state
+.endm
+
+.macro b3_vec_add2_xor first, second, sum, state
+    paddd \first, \sum
+    paddd \second, \sum
+    pxor \sum, \state
+.endm
+
+# Copy or load a packed input before adding and mixing it into the state.
+.macro b3_vec_load_add_xor source, word, sum, state
+    movdqa \source, \sum
+    paddd \word, \sum
+    pxor \sum, \state
+.endm
+
+# Update the packed sum in its spill slot before mixing it into the state.
+.macro b3_vec_spill_add_xor slot, word, scratch, state
+    movdqa \slot, \scratch
+    paddd \word, \scratch
+    movdqa \scratch, \slot
+    pxor \scratch, \state
+.endm

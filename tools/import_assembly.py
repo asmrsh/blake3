@@ -85,6 +85,7 @@ def main() -> None:
         "b3_add_shuffled_xor", "b3_vec_xor_rol", "b3_compress_block",
         "b3_shuffled_xor", "b3_masked_xor", "b3_copy_xor_rol", "b3_save_xor_rol",
         "b3_vec_xor_rol_swapped_or",
+        "b3_vec_add_xor", "b3_vec_add2_xor", "b3_vec_load_add_xor", "b3_vec_spill_add_xor",
     ):
         rules.extend(["--only-rule", name])
     destination = pathlib.Path(destination)
