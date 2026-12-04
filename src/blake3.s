@@ -35,6 +35,32 @@
     por \scratch, \value
 .endm
 
+# Add a word, then XOR two vectors shuffled by the same mask.
+.macro b3_add_shuffled_xor word, sum, mask, state, scratch
+    paddd \word, \sum
+    pshufb \mask, \state
+    movdqa \sum, \scratch
+    pshufb \mask, \scratch
+    pxor \scratch, \state
+.endm
+
+# XOR and rotate packed 32-bit lanes by complementary shifts.
+.macro b3_vec_xor_rol a, b, mixed, shifted_right, right, left, result
+    vpxor \a, \b, \mixed
+    vpsrld $\right, \mixed, \shifted_right
+    vpslld $\left, \mixed, \mixed
+    vpor \shifted_right, \mixed, \result
+.endm
+
+# Fill the remaining arguments for compression of a full 64-byte block.
+.macro b3_compress_block cv, counter, flags, compress
+    movq \cv, %rdi
+    movl $64, %edx
+    movq \counter, %rcx
+    movl \flags, %r8d
+    callq \compress
+.endm
+
     .att_syntax
     .file	"blake3_reference.e696fb1c2563b0f7-cgu.0"
     .section	.text.blake3_hash,"ax",@progbits
@@ -3016,89 +3042,33 @@ _RINvCs20BMoXMH99Z_6blake321compress_subtree_wideNtNtB2_4join10SerialJoinEB2_:
     movl	56(%rsp), %r8d
     callq	_RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
     leaq	64(%r15), %rsi
-    movq	%r14, %rdi
-    movl	$64, %edx
-    movq	%rbx, %rcx
-    movl	%r12d, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
+    b3_compress_block %r14, %rbx, %r12d, _RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
     leaq	128(%r15), %rsi
-    movq	%r14, %rdi
-    movl	$64, %edx
-    movq	%rbx, %rcx
-    movl	%r12d, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
+    b3_compress_block %r14, %rbx, %r12d, _RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
     leaq	192(%r15), %rsi
-    movq	%r14, %rdi
-    movl	$64, %edx
-    movq	%rbx, %rcx
-    movl	%r12d, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
+    b3_compress_block %r14, %rbx, %r12d, _RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
     leaq	256(%r15), %rsi
-    movq	%r14, %rdi
-    movl	$64, %edx
-    movq	%rbx, %rcx
-    movl	%r12d, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
+    b3_compress_block %r14, %rbx, %r12d, _RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
     leaq	320(%r15), %rsi
-    movq	%r14, %rdi
-    movl	$64, %edx
-    movq	%rbx, %rcx
-    movl	%r12d, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
+    b3_compress_block %r14, %rbx, %r12d, _RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
     leaq	384(%r15), %rsi
-    movq	%r14, %rdi
-    movl	$64, %edx
-    movq	%rbx, %rcx
-    movl	%r12d, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
+    b3_compress_block %r14, %rbx, %r12d, _RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
     leaq	448(%r15), %rsi
-    movq	%r14, %rdi
-    movl	$64, %edx
-    movq	%rbx, %rcx
-    movl	%r12d, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
+    b3_compress_block %r14, %rbx, %r12d, _RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
     leaq	512(%r15), %rsi
-    movq	%r14, %rdi
-    movl	$64, %edx
-    movq	%rbx, %rcx
-    movl	%r12d, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
+    b3_compress_block %r14, %rbx, %r12d, _RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
     leaq	576(%r15), %rsi
-    movq	%r14, %rdi
-    movl	$64, %edx
-    movq	%rbx, %rcx
-    movl	%r12d, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
+    b3_compress_block %r14, %rbx, %r12d, _RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
     leaq	640(%r15), %rsi
-    movq	%r14, %rdi
-    movl	$64, %edx
-    movq	%rbx, %rcx
-    movl	%r12d, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
+    b3_compress_block %r14, %rbx, %r12d, _RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
     leaq	704(%r15), %rsi
-    movq	%r14, %rdi
-    movl	$64, %edx
-    movq	%rbx, %rcx
-    movl	%r12d, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
+    b3_compress_block %r14, %rbx, %r12d, _RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
     leaq	768(%r15), %rsi
-    movq	%r14, %rdi
-    movl	$64, %edx
-    movq	%rbx, %rcx
-    movl	%r12d, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
+    b3_compress_block %r14, %rbx, %r12d, _RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
     leaq	832(%r15), %rsi
-    movq	%r14, %rdi
-    movl	$64, %edx
-    movq	%rbx, %rcx
-    movl	%r12d, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
+    b3_compress_block %r14, %rbx, %r12d, _RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
     leaq	896(%r15), %rsi
-    movq	%r14, %rdi
-    movl	$64, %edx
-    movq	%rbx, %rcx
-    movl	%r12d, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
+    b3_compress_block %r14, %rbx, %r12d, _RNvNtCs20BMoXMH99Z_6blake38portable17compress_in_place
     addq	$960, %r15
     movq	%r14, %rdi
     movq	%r15, %rsi
@@ -3319,89 +3289,33 @@ _RINvCs20BMoXMH99Z_6blake321compress_subtree_wideNtNtB2_4join10SerialJoinEB2_:
     movl	96(%rsp), %r8d
     callq	_RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
     leaq	64(%r15), %rsi
-    movq	%r12, %rdi
-    movl	$64, %edx
-    movq	%r13, %rcx
-    movl	%r14d, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
+    b3_compress_block %r12, %r13, %r14d, _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
     leaq	128(%r15), %rsi
-    movq	%r12, %rdi
-    movl	$64, %edx
-    movq	%r13, %rcx
-    movl	%r14d, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
+    b3_compress_block %r12, %r13, %r14d, _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
     leaq	192(%r15), %rsi
-    movq	%r12, %rdi
-    movl	$64, %edx
-    movq	%r13, %rcx
-    movl	%r14d, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
+    b3_compress_block %r12, %r13, %r14d, _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
     leaq	256(%r15), %rsi
-    movq	%r12, %rdi
-    movl	$64, %edx
-    movq	%r13, %rcx
-    movl	%r14d, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
+    b3_compress_block %r12, %r13, %r14d, _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
     leaq	320(%r15), %rsi
-    movq	%r12, %rdi
-    movl	$64, %edx
-    movq	%r13, %rcx
-    movl	%r14d, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
+    b3_compress_block %r12, %r13, %r14d, _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
     leaq	384(%r15), %rsi
-    movq	%r12, %rdi
-    movl	$64, %edx
-    movq	%r13, %rcx
-    movl	%r14d, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
+    b3_compress_block %r12, %r13, %r14d, _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
     leaq	448(%r15), %rsi
-    movq	%r12, %rdi
-    movl	$64, %edx
-    movq	%r13, %rcx
-    movl	%r14d, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
+    b3_compress_block %r12, %r13, %r14d, _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
     leaq	512(%r15), %rsi
-    movq	%r12, %rdi
-    movl	$64, %edx
-    movq	%r13, %rcx
-    movl	%r14d, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
+    b3_compress_block %r12, %r13, %r14d, _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
     leaq	576(%r15), %rsi
-    movq	%r12, %rdi
-    movl	$64, %edx
-    movq	%r13, %rcx
-    movl	%r14d, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
+    b3_compress_block %r12, %r13, %r14d, _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
     leaq	640(%r15), %rsi
-    movq	%r12, %rdi
-    movl	$64, %edx
-    movq	%r13, %rcx
-    movl	%r14d, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
+    b3_compress_block %r12, %r13, %r14d, _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
     leaq	704(%r15), %rsi
-    movq	%r12, %rdi
-    movl	$64, %edx
-    movq	%r13, %rcx
-    movl	%r14d, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
+    b3_compress_block %r12, %r13, %r14d, _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
     leaq	768(%r15), %rsi
-    movq	%r12, %rdi
-    movl	$64, %edx
-    movq	%r13, %rcx
-    movl	%r14d, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
+    b3_compress_block %r12, %r13, %r14d, _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
     leaq	832(%r15), %rsi
-    movq	%r12, %rdi
-    movl	$64, %edx
-    movq	%r13, %rcx
-    movl	%r14d, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
+    b3_compress_block %r12, %r13, %r14d, _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
     leaq	896(%r15), %rsi
-    movq	%r12, %rdi
-    movl	$64, %edx
-    movq	%r13, %rcx
-    movl	%r14d, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
+    b3_compress_block %r12, %r13, %r14d, _RNvNtCs20BMoXMH99Z_6blake34sse217compress_in_place
     addq	$960, %r15
     movq	%r12, %rdi
     movq	%r15, %rsi
@@ -5525,11 +5439,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm7, %xmm11
     pxor	%xmm2, %xmm11
     paddd	96(%rsp), %xmm8
-    paddd	%xmm3, %xmm8
-    pshufb	%xmm7, %xmm10
-    movdqa	%xmm8, %xmm2
-    pshufb	%xmm7, %xmm2
-    pxor	%xmm2, %xmm10
+    b3_add_shuffled_xor %xmm3, %xmm8, %xmm7, %xmm10, %xmm2
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm12, %xmm2
     movdqa	%xmm2, -128(%rsp)
@@ -5560,11 +5470,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm13, %xmm10
     pxor	%xmm2, %xmm10
     paddd	128(%rsp), %xmm6
-    paddd	%xmm1, %xmm6
-    pshufb	%xmm13, %xmm12
-    movdqa	%xmm6, %xmm2
-    pshufb	%xmm13, %xmm2
-    pxor	%xmm2, %xmm12
+    b3_add_shuffled_xor %xmm1, %xmm6, %xmm13, %xmm12, %xmm2
     paddd	112(%rsp), %xmm15
     paddd	%xmm3, %xmm15
     movdqa	%xmm15, %xmm2
@@ -5572,11 +5478,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm13, %xmm11
     pxor	%xmm2, %xmm11
     paddd	64(%rsp), %xmm8
-    paddd	%xmm0, %xmm8
-    pshufb	%xmm13, %xmm9
-    movdqa	%xmm8, %xmm2
-    pshufb	%xmm13, %xmm2
-    pxor	%xmm2, %xmm9
+    b3_add_shuffled_xor %xmm0, %xmm8, %xmm13, %xmm9, %xmm2
     paddd	%xmm10, %xmm7
     pxor	%xmm7, %xmm4
     b3_vec_rol %xmm4, %xmm2, 12, 20
@@ -5601,11 +5503,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm5, %xmm10
     pxor	%xmm2, %xmm10
     paddd	-64(%rsp), %xmm6
-    paddd	%xmm1, %xmm6
-    pshufb	%xmm5, %xmm12
-    movdqa	%xmm6, %xmm2
-    pshufb	%xmm5, %xmm2
-    pxor	%xmm2, %xmm12
+    b3_add_shuffled_xor %xmm1, %xmm6, %xmm5, %xmm12, %xmm2
     paddd	-16(%rsp), %xmm15
     paddd	%xmm3, %xmm15
     movdqa	%xmm15, %xmm2
@@ -5613,11 +5511,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm5, %xmm11
     pxor	%xmm2, %xmm11
     paddd	32(%rsp), %xmm8
-    paddd	%xmm0, %xmm8
-    pshufb	%xmm5, %xmm9
-    movdqa	%xmm8, %xmm2
-    pshufb	%xmm5, %xmm2
-    pxor	%xmm2, %xmm9
+    b3_add_shuffled_xor %xmm0, %xmm8, %xmm5, %xmm9, %xmm2
     paddd	%xmm10, %xmm7
     movdqa	%xmm7, -112(%rsp)
     pxor	%xmm7, %xmm4
@@ -5643,11 +5537,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm13, %xmm12
     pxor	%xmm2, %xmm12
     paddd	(%rsp), %xmm6
-    paddd	%xmm4, %xmm6
-    pshufb	%xmm13, %xmm11
-    movdqa	%xmm6, %xmm2
-    pshufb	%xmm13, %xmm2
-    pxor	%xmm2, %xmm11
+    b3_add_shuffled_xor %xmm4, %xmm6, %xmm13, %xmm11, %xmm2
     paddd	96(%rsp), %xmm15
     paddd	%xmm1, %xmm15
     movdqa	%xmm15, %xmm2
@@ -5655,11 +5545,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm13, %xmm9
     pxor	%xmm2, %xmm9
     paddd	-32(%rsp), %xmm8
-    paddd	%xmm3, %xmm8
-    pshufb	%xmm13, %xmm10
-    movdqa	%xmm8, %xmm2
-    pshufb	%xmm13, %xmm2
-    pxor	%xmm2, %xmm10
+    b3_add_shuffled_xor %xmm3, %xmm8, %xmm13, %xmm10, %xmm2
     paddd	%xmm12, %xmm7
     movdqa	%xmm7, -128(%rsp)
     pxor	%xmm7, %xmm0
@@ -5685,11 +5571,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm5, %xmm12
     pxor	%xmm2, %xmm12
     paddd	128(%rsp), %xmm6
-    paddd	%xmm4, %xmm6
-    pshufb	%xmm5, %xmm11
-    movdqa	%xmm6, %xmm2
-    pshufb	%xmm5, %xmm2
-    pxor	%xmm2, %xmm11
+    b3_add_shuffled_xor %xmm4, %xmm6, %xmm5, %xmm11, %xmm2
     paddd	176(%rsp), %xmm15
     paddd	%xmm1, %xmm15
     movdqa	%xmm15, %xmm2
@@ -5697,11 +5579,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm5, %xmm9
     pxor	%xmm2, %xmm9
     paddd	-16(%rsp), %xmm8
-    paddd	%xmm3, %xmm8
-    pshufb	%xmm5, %xmm10
-    movdqa	%xmm8, %xmm2
-    pshufb	%xmm5, %xmm2
-    pxor	%xmm2, %xmm10
+    b3_add_shuffled_xor %xmm3, %xmm8, %xmm5, %xmm10, %xmm2
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm12, %xmm2
     movdqa	%xmm2, -128(%rsp)
@@ -5726,11 +5604,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm5, %xmm10
     pxor	%xmm2, %xmm10
     paddd	112(%rsp), %xmm6
-    paddd	%xmm1, %xmm6
-    pshufb	%xmm5, %xmm12
-    movdqa	%xmm6, %xmm2
-    pshufb	%xmm5, %xmm2
-    pxor	%xmm2, %xmm12
+    b3_add_shuffled_xor %xmm1, %xmm6, %xmm5, %xmm12, %xmm2
     paddd	48(%rsp), %xmm15
     paddd	%xmm3, %xmm15
     movdqa	%xmm15, %xmm2
@@ -5738,11 +5612,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm5, %xmm11
     pxor	%xmm2, %xmm11
     paddd	32(%rsp), %xmm8
-    paddd	%xmm0, %xmm8
-    pshufb	%xmm5, %xmm9
-    movdqa	%xmm8, %xmm2
-    pshufb	%xmm5, %xmm2
-    pxor	%xmm2, %xmm9
+    b3_add_shuffled_xor %xmm0, %xmm8, %xmm5, %xmm9, %xmm2
     paddd	%xmm10, %xmm13
     pxor	%xmm13, %xmm4
     b3_vec_rol %xmm4, %xmm2, 12, 20
@@ -5767,11 +5637,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm5, %xmm10
     pxor	%xmm2, %xmm10
     paddd	16(%rsp), %xmm6
-    paddd	%xmm1, %xmm6
-    pshufb	%xmm5, %xmm12
-    movdqa	%xmm6, %xmm2
-    pshufb	%xmm5, %xmm2
-    pxor	%xmm2, %xmm12
+    b3_add_shuffled_xor %xmm1, %xmm6, %xmm5, %xmm12, %xmm2
     paddd	64(%rsp), %xmm15
     paddd	%xmm3, %xmm15
     movdqa	%xmm15, %xmm2
@@ -5779,11 +5645,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm5, %xmm11
     pxor	%xmm2, %xmm11
     paddd	80(%rsp), %xmm8
-    paddd	%xmm0, %xmm8
-    pshufb	%xmm5, %xmm9
-    movdqa	%xmm8, %xmm2
-    pshufb	%xmm5, %xmm2
-    pxor	%xmm2, %xmm9
+    b3_add_shuffled_xor %xmm0, %xmm8, %xmm5, %xmm9, %xmm2
     paddd	%xmm10, %xmm13
     movdqa	%xmm13, -112(%rsp)
     pxor	%xmm13, %xmm4
@@ -5808,11 +5670,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm5, %xmm12
     pxor	%xmm2, %xmm12
     paddd	128(%rsp), %xmm6
-    paddd	%xmm4, %xmm6
-    pshufb	%xmm5, %xmm11
-    movdqa	%xmm6, %xmm2
-    pshufb	%xmm5, %xmm2
-    pxor	%xmm2, %xmm11
+    b3_add_shuffled_xor %xmm4, %xmm6, %xmm5, %xmm11, %xmm2
     paddd	-16(%rsp), %xmm15
     paddd	%xmm1, %xmm15
     movdqa	%xmm15, %xmm2
@@ -5820,11 +5678,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm5, %xmm9
     pxor	%xmm2, %xmm9
     paddd	96(%rsp), %xmm8
-    paddd	%xmm3, %xmm8
-    pshufb	%xmm5, %xmm10
-    movdqa	%xmm8, %xmm2
-    pshufb	%xmm5, %xmm2
-    pxor	%xmm2, %xmm10
+    b3_add_shuffled_xor %xmm3, %xmm8, %xmm5, %xmm10, %xmm2
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm12, %xmm2
     movdqa	%xmm2, -128(%rsp)
@@ -5849,11 +5703,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm5, %xmm12
     pxor	%xmm2, %xmm12
     paddd	112(%rsp), %xmm6
-    paddd	%xmm4, %xmm6
-    pshufb	%xmm5, %xmm11
-    movdqa	%xmm6, %xmm2
-    pshufb	%xmm5, %xmm2
-    pxor	%xmm2, %xmm11
+    b3_add_shuffled_xor %xmm4, %xmm6, %xmm5, %xmm11, %xmm2
     paddd	144(%rsp), %xmm15
     paddd	%xmm1, %xmm15
     movdqa	%xmm15, %xmm2
@@ -5861,11 +5711,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm5, %xmm9
     pxor	%xmm2, %xmm9
     paddd	64(%rsp), %xmm8
-    paddd	%xmm3, %xmm8
-    pshufb	%xmm5, %xmm10
-    movdqa	%xmm8, %xmm2
-    pshufb	%xmm5, %xmm2
-    pxor	%xmm2, %xmm10
+    b3_add_shuffled_xor %xmm3, %xmm8, %xmm5, %xmm10, %xmm2
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm12, %xmm2
     movdqa	%xmm2, -128(%rsp)
@@ -5890,11 +5736,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm5, %xmm10
     pxor	%xmm2, %xmm10
     paddd	48(%rsp), %xmm6
-    paddd	%xmm1, %xmm6
-    pshufb	%xmm5, %xmm12
-    movdqa	%xmm6, %xmm2
-    pshufb	%xmm5, %xmm2
-    pxor	%xmm2, %xmm12
+    b3_add_shuffled_xor %xmm1, %xmm6, %xmm5, %xmm12, %xmm2
     paddd	-64(%rsp), %xmm15
     paddd	%xmm3, %xmm15
     movdqa	%xmm15, %xmm2
@@ -5902,11 +5744,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm5, %xmm11
     pxor	%xmm2, %xmm11
     paddd	80(%rsp), %xmm8
-    paddd	%xmm0, %xmm8
-    pshufb	%xmm5, %xmm9
-    movdqa	%xmm8, %xmm2
-    pshufb	%xmm5, %xmm2
-    pxor	%xmm2, %xmm9
+    b3_add_shuffled_xor %xmm0, %xmm8, %xmm5, %xmm9, %xmm2
     movdqa	-112(%rsp), %xmm2
     paddd	%xmm10, %xmm2
     movdqa	%xmm2, -112(%rsp)
@@ -5931,11 +5769,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm5, %xmm10
     pxor	%xmm2, %xmm10
     paddd	176(%rsp), %xmm6
-    paddd	%xmm1, %xmm6
-    pshufb	%xmm5, %xmm12
-    movdqa	%xmm6, %xmm2
-    pshufb	%xmm5, %xmm2
-    pxor	%xmm2, %xmm12
+    b3_add_shuffled_xor %xmm1, %xmm6, %xmm5, %xmm12, %xmm2
     paddd	32(%rsp), %xmm15
     paddd	%xmm3, %xmm15
     movdqa	%xmm15, %xmm2
@@ -5943,11 +5777,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm5, %xmm11
     pxor	%xmm2, %xmm11
     paddd	-48(%rsp), %xmm8
-    paddd	%xmm0, %xmm8
-    pshufb	%xmm5, %xmm9
-    movdqa	%xmm8, %xmm2
-    pshufb	%xmm5, %xmm2
-    pxor	%xmm2, %xmm9
+    b3_add_shuffled_xor %xmm0, %xmm8, %xmm5, %xmm9, %xmm2
     movdqa	-112(%rsp), %xmm2
     paddd	%xmm10, %xmm2
     movdqa	%xmm2, -112(%rsp)
@@ -5972,11 +5802,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm5, %xmm12
     pxor	%xmm2, %xmm12
     paddd	112(%rsp), %xmm6
-    paddd	%xmm4, %xmm6
-    pshufb	%xmm5, %xmm11
-    movdqa	%xmm6, %xmm2
-    pshufb	%xmm5, %xmm2
-    pxor	%xmm2, %xmm11
+    b3_add_shuffled_xor %xmm4, %xmm6, %xmm5, %xmm11, %xmm2
     paddd	64(%rsp), %xmm15
     paddd	%xmm1, %xmm15
     movdqa	%xmm15, %xmm2
@@ -5984,11 +5810,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm5, %xmm9
     pxor	%xmm2, %xmm9
     paddd	-16(%rsp), %xmm8
-    paddd	%xmm3, %xmm8
-    pshufb	%xmm5, %xmm10
-    movdqa	%xmm8, %xmm2
-    pshufb	%xmm5, %xmm2
-    pxor	%xmm2, %xmm10
+    b3_add_shuffled_xor %xmm3, %xmm8, %xmm5, %xmm10, %xmm2
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm12, %xmm2
     movdqa	%xmm2, -128(%rsp)
@@ -6013,11 +5835,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm5, %xmm12
     pxor	%xmm2, %xmm12
     paddd	48(%rsp), %xmm6
-    paddd	%xmm4, %xmm6
-    pshufb	%xmm5, %xmm11
-    movdqa	%xmm6, %xmm2
-    pshufb	%xmm5, %xmm2
-    pxor	%xmm2, %xmm11
+    b3_add_shuffled_xor %xmm4, %xmm6, %xmm5, %xmm11, %xmm2
     paddd	(%rsp), %xmm15
     paddd	%xmm1, %xmm15
     movdqa	%xmm15, %xmm2
@@ -6025,11 +5843,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm5, %xmm9
     pxor	%xmm2, %xmm9
     paddd	32(%rsp), %xmm8
-    paddd	%xmm3, %xmm8
-    pshufb	%xmm5, %xmm10
-    movdqa	%xmm8, %xmm2
-    pshufb	%xmm5, %xmm2
-    pxor	%xmm2, %xmm10
+    b3_add_shuffled_xor %xmm3, %xmm8, %xmm5, %xmm10, %xmm2
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm12, %xmm2
     movdqa	%xmm2, -128(%rsp)
@@ -6054,11 +5868,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm5, %xmm10
     pxor	%xmm2, %xmm10
     paddd	-64(%rsp), %xmm6
-    paddd	%xmm1, %xmm6
-    pshufb	%xmm5, %xmm12
-    movdqa	%xmm6, %xmm2
-    pshufb	%xmm5, %xmm2
-    pxor	%xmm2, %xmm12
+    b3_add_shuffled_xor %xmm1, %xmm6, %xmm5, %xmm12, %xmm2
     paddd	16(%rsp), %xmm15
     paddd	%xmm3, %xmm15
     movdqa	%xmm15, %xmm2
@@ -6066,11 +5876,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm5, %xmm11
     pxor	%xmm2, %xmm11
     paddd	-48(%rsp), %xmm8
-    paddd	%xmm0, %xmm8
-    pshufb	%xmm5, %xmm9
-    movdqa	%xmm8, %xmm2
-    pshufb	%xmm5, %xmm2
-    pxor	%xmm2, %xmm9
+    b3_add_shuffled_xor %xmm0, %xmm8, %xmm5, %xmm9, %xmm2
     movdqa	-112(%rsp), %xmm2
     paddd	%xmm10, %xmm2
     movdqa	%xmm2, -112(%rsp)
@@ -6095,11 +5901,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm5, %xmm10
     pxor	%xmm2, %xmm10
     paddd	144(%rsp), %xmm6
-    paddd	%xmm1, %xmm6
-    pshufb	%xmm5, %xmm12
-    movdqa	%xmm6, %xmm2
-    pshufb	%xmm5, %xmm2
-    pxor	%xmm2, %xmm12
+    b3_add_shuffled_xor %xmm1, %xmm6, %xmm5, %xmm12, %xmm2
     paddd	80(%rsp), %xmm15
     paddd	%xmm3, %xmm15
     movdqa	%xmm15, %xmm2
@@ -6107,11 +5909,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm5, %xmm11
     pxor	%xmm2, %xmm11
     paddd	160(%rsp), %xmm8
-    paddd	%xmm0, %xmm8
-    pshufb	%xmm5, %xmm9
-    movdqa	%xmm8, %xmm2
-    pshufb	%xmm5, %xmm2
-    pxor	%xmm2, %xmm9
+    b3_add_shuffled_xor %xmm0, %xmm8, %xmm5, %xmm9, %xmm2
     movdqa	-112(%rsp), %xmm2
     paddd	%xmm10, %xmm2
     movdqa	%xmm2, -112(%rsp)
@@ -6136,11 +5934,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm5, %xmm12
     pxor	%xmm2, %xmm12
     paddd	48(%rsp), %xmm6
-    paddd	%xmm4, %xmm6
-    pshufb	%xmm5, %xmm11
-    movdqa	%xmm6, %xmm2
-    pshufb	%xmm5, %xmm2
-    pxor	%xmm2, %xmm11
+    b3_add_shuffled_xor %xmm4, %xmm6, %xmm5, %xmm11, %xmm2
     paddd	32(%rsp), %xmm15
     paddd	%xmm1, %xmm15
     movdqa	%xmm15, %xmm2
@@ -6148,11 +5942,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm5, %xmm9
     pxor	%xmm2, %xmm9
     paddd	64(%rsp), %xmm8
-    paddd	%xmm3, %xmm8
-    pshufb	%xmm5, %xmm10
-    movdqa	%xmm8, %xmm2
-    pshufb	%xmm5, %xmm2
-    pxor	%xmm2, %xmm10
+    b3_add_shuffled_xor %xmm3, %xmm8, %xmm5, %xmm10, %xmm2
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm12, %xmm2
     movdqa	%xmm2, -128(%rsp)
@@ -6177,11 +5967,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm5, %xmm12
     pxor	%xmm2, %xmm12
     paddd	-64(%rsp), %xmm6
-    paddd	%xmm4, %xmm6
-    pshufb	%xmm5, %xmm11
-    movdqa	%xmm6, %xmm2
-    pshufb	%xmm5, %xmm2
-    pxor	%xmm2, %xmm11
+    b3_add_shuffled_xor %xmm4, %xmm6, %xmm5, %xmm11, %xmm2
     paddd	128(%rsp), %xmm15
     paddd	%xmm1, %xmm15
     movdqa	%xmm15, %xmm2
@@ -6189,11 +5975,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm5, %xmm9
     pxor	%xmm2, %xmm9
     paddd	80(%rsp), %xmm8
-    paddd	%xmm3, %xmm8
-    pshufb	%xmm5, %xmm10
-    movdqa	%xmm8, %xmm2
-    pshufb	%xmm5, %xmm2
-    pxor	%xmm2, %xmm10
+    b3_add_shuffled_xor %xmm3, %xmm8, %xmm5, %xmm10, %xmm2
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm12, %xmm2
     movdqa	%xmm2, -128(%rsp)
@@ -6218,11 +6000,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm5, %xmm10
     pxor	%xmm2, %xmm10
     paddd	16(%rsp), %xmm6
-    paddd	%xmm1, %xmm6
-    pshufb	%xmm5, %xmm12
-    movdqa	%xmm6, %xmm2
-    pshufb	%xmm5, %xmm2
-    pxor	%xmm2, %xmm12
+    b3_add_shuffled_xor %xmm1, %xmm6, %xmm5, %xmm12, %xmm2
     paddd	176(%rsp), %xmm15
     paddd	%xmm3, %xmm15
     movdqa	%xmm15, %xmm2
@@ -6230,11 +6008,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm5, %xmm11
     pxor	%xmm2, %xmm11
     paddd	160(%rsp), %xmm8
-    paddd	%xmm0, %xmm8
-    pshufb	%xmm5, %xmm9
-    movdqa	%xmm8, %xmm2
-    pshufb	%xmm5, %xmm2
-    pxor	%xmm2, %xmm9
+    b3_add_shuffled_xor %xmm0, %xmm8, %xmm5, %xmm9, %xmm2
     movdqa	-112(%rsp), %xmm2
     paddd	%xmm10, %xmm2
     movdqa	%xmm2, -112(%rsp)
@@ -6259,11 +6033,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm5, %xmm10
     pxor	%xmm2, %xmm10
     paddd	(%rsp), %xmm6
-    paddd	%xmm1, %xmm6
-    pshufb	%xmm5, %xmm12
-    movdqa	%xmm6, %xmm2
-    pshufb	%xmm5, %xmm2
-    pxor	%xmm2, %xmm12
+    b3_add_shuffled_xor %xmm1, %xmm6, %xmm5, %xmm12, %xmm2
     paddd	-48(%rsp), %xmm15
     paddd	%xmm3, %xmm15
     movdqa	%xmm15, %xmm2
@@ -6271,11 +6041,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm5, %xmm11
     pxor	%xmm2, %xmm11
     paddd	-32(%rsp), %xmm8
-    paddd	%xmm0, %xmm8
-    pshufb	%xmm5, %xmm9
-    movdqa	%xmm8, %xmm2
-    pshufb	%xmm5, %xmm2
-    pxor	%xmm2, %xmm9
+    b3_add_shuffled_xor %xmm0, %xmm8, %xmm5, %xmm9, %xmm2
     movdqa	-112(%rsp), %xmm2
     paddd	%xmm10, %xmm2
     movdqa	%xmm2, -112(%rsp)
@@ -6300,11 +6066,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm5, %xmm12
     pxor	%xmm2, %xmm12
     paddd	-64(%rsp), %xmm6
-    paddd	%xmm4, %xmm6
-    pshufb	%xmm5, %xmm11
-    movdqa	%xmm6, %xmm2
-    pshufb	%xmm5, %xmm2
-    pxor	%xmm2, %xmm11
+    b3_add_shuffled_xor %xmm4, %xmm6, %xmm5, %xmm11, %xmm2
     paddd	80(%rsp), %xmm15
     paddd	%xmm1, %xmm15
     movdqa	%xmm15, %xmm2
@@ -6312,11 +6074,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm5, %xmm9
     pxor	%xmm2, %xmm9
     paddd	32(%rsp), %xmm8
-    paddd	%xmm3, %xmm8
-    pshufb	%xmm5, %xmm10
-    movdqa	%xmm8, %xmm2
-    pshufb	%xmm5, %xmm2
-    pxor	%xmm2, %xmm10
+    b3_add_shuffled_xor %xmm3, %xmm8, %xmm5, %xmm10, %xmm2
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm12, %xmm2
     movdqa	%xmm2, -128(%rsp)
@@ -6341,11 +6099,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm5, %xmm12
     pxor	%xmm2, %xmm12
     paddd	16(%rsp), %xmm6
-    paddd	%xmm4, %xmm6
-    pshufb	%xmm5, %xmm11
-    movdqa	%xmm6, %xmm2
-    pshufb	%xmm5, %xmm2
-    pxor	%xmm2, %xmm11
+    b3_add_shuffled_xor %xmm4, %xmm6, %xmm5, %xmm11, %xmm2
     paddd	112(%rsp), %xmm15
     paddd	%xmm1, %xmm15
     movdqa	%xmm15, %xmm2
@@ -6353,11 +6107,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm5, %xmm9
     pxor	%xmm2, %xmm9
     paddd	-48(%rsp), %xmm8
-    paddd	%xmm3, %xmm8
-    pshufb	%xmm5, %xmm10
-    movdqa	%xmm8, %xmm2
-    pshufb	%xmm5, %xmm2
-    pxor	%xmm2, %xmm10
+    b3_add_shuffled_xor %xmm3, %xmm8, %xmm5, %xmm10, %xmm2
     movdqa	-128(%rsp), %xmm2
     paddd	%xmm12, %xmm2
     movdqa	%xmm2, -128(%rsp)
@@ -6382,11 +6132,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm5, %xmm10
     pxor	%xmm2, %xmm10
     paddd	176(%rsp), %xmm6
-    paddd	%xmm1, %xmm6
-    pshufb	%xmm5, %xmm12
-    movdqa	%xmm6, %xmm2
-    pshufb	%xmm5, %xmm2
-    pxor	%xmm2, %xmm12
+    b3_add_shuffled_xor %xmm1, %xmm6, %xmm5, %xmm12, %xmm2
     paddd	144(%rsp), %xmm15
     paddd	%xmm3, %xmm15
     movdqa	%xmm15, %xmm2
@@ -6394,11 +6140,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm5, %xmm11
     pxor	%xmm2, %xmm11
     paddd	-32(%rsp), %xmm8
-    paddd	%xmm0, %xmm8
-    pshufb	%xmm5, %xmm9
-    movdqa	%xmm8, %xmm2
-    pshufb	%xmm5, %xmm2
-    pxor	%xmm2, %xmm9
+    b3_add_shuffled_xor %xmm0, %xmm8, %xmm5, %xmm9, %xmm2
     paddd	%xmm10, %xmm13
     pxor	%xmm13, %xmm4
     b3_vec_rol %xmm4, %xmm2, 12, 20
@@ -6423,11 +6165,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm7, %xmm10
     pxor	%xmm2, %xmm10
     paddd	128(%rsp), %xmm6
-    paddd	%xmm1, %xmm6
-    pshufb	%xmm7, %xmm12
-    movdqa	%xmm6, %xmm2
-    pshufb	%xmm7, %xmm2
-    pxor	%xmm2, %xmm12
+    b3_add_shuffled_xor %xmm1, %xmm6, %xmm7, %xmm12, %xmm2
     paddd	160(%rsp), %xmm15
     paddd	%xmm3, %xmm15
     movdqa	%xmm15, %xmm2
@@ -6435,11 +6173,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm7, %xmm11
     pxor	%xmm2, %xmm11
     paddd	96(%rsp), %xmm8
-    paddd	%xmm0, %xmm8
-    pshufb	%xmm7, %xmm9
-    movdqa	%xmm8, %xmm2
-    pshufb	%xmm7, %xmm2
-    pxor	%xmm2, %xmm9
+    b3_add_shuffled_xor %xmm0, %xmm8, %xmm7, %xmm9, %xmm2
     paddd	%xmm10, %xmm13
     movdqa	%xmm13, -112(%rsp)
     pxor	%xmm13, %xmm4
@@ -6479,11 +6213,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm7, %xmm12
     pxor	%xmm2, %xmm12
     movdqa	%xmm12, %xmm5
-    paddd	%xmm3, %xmm8
-    pshufb	%xmm7, %xmm10
-    movdqa	%xmm8, %xmm2
-    pshufb	%xmm7, %xmm2
-    pxor	%xmm2, %xmm10
+    b3_add_shuffled_xor %xmm3, %xmm8, %xmm7, %xmm10, %xmm2
     paddd	%xmm11, %xmm13
     movdqa	%xmm13, -96(%rsp)
     pxor	%xmm13, %xmm4
@@ -6521,11 +6251,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm7, %xmm2
     pshufb	%xmm7, %xmm5
     pxor	%xmm2, %xmm5
-    paddd	%xmm3, %xmm8
-    pshufb	%xmm7, %xmm10
-    movdqa	%xmm8, %xmm2
-    pshufb	%xmm7, %xmm2
-    pxor	%xmm2, %xmm10
+    b3_add_shuffled_xor %xmm3, %xmm8, %xmm7, %xmm10, %xmm2
     movdqa	-96(%rsp), %xmm2
     paddd	%xmm11, %xmm2
     movdqa	%xmm2, -96(%rsp)
@@ -6563,11 +6289,7 @@ _RNvNtCs20BMoXMH99Z_6blake35sse415hash4:
     pshufb	%xmm7, %xmm2
     pshufb	%xmm7, %xmm11
     pxor	%xmm2, %xmm11
-    paddd	%xmm0, %xmm8
-    pshufb	%xmm7, %xmm9
-    movdqa	%xmm8, %xmm2
-    pshufb	%xmm7, %xmm2
-    pxor	%xmm2, %xmm9
+    b3_add_shuffled_xor %xmm0, %xmm8, %xmm7, %xmm9, %xmm2
     paddd	128(%rsp), %xmm14
     paddd	112(%rsp), %xmm6
     movdqa	-112(%rsp), %xmm7
@@ -6994,10 +6716,7 @@ _RNvNtCs20BMoXMH99Z_6blake34avx25hash8:
     vpshufb	%ymm8, %ymm0, %ymm6
     vpaddd	832(%rsp), %ymm6, %ymm0
     vmovdqu	%ymm0, (%rsp)
-    vpxor	%ymm3, %ymm0, %ymm0
-    vpsrld	$12, %ymm0, %ymm1
-    vpslld	$20, %ymm0, %ymm0
-    vpor	%ymm1, %ymm0, %ymm10
+    b3_vec_xor_rol %ymm3, %ymm0, %ymm0, %ymm1, 12, 20, %ymm10
     vmovdqu	96(%rsp), %ymm3
     vpaddd	-128(%rsp), %ymm3, %ymm0
     vpaddd	%ymm7, %ymm0, %ymm0
@@ -7005,10 +6724,7 @@ _RNvNtCs20BMoXMH99Z_6blake34avx25hash8:
     vpshufb	%ymm8, %ymm1, %ymm13
     vpaddd	800(%rsp), %ymm13, %ymm1
     vmovdqu	%ymm1, 32(%rsp)
-    vpxor	%ymm3, %ymm1, %ymm1
-    vpsrld	$12, %ymm1, %ymm3
-    vpslld	$20, %ymm1, %ymm1
-    vpor	%ymm3, %ymm1, %ymm4
+    b3_vec_xor_rol %ymm3, %ymm1, %ymm1, %ymm3, 12, 20, %ymm4
     vmovdqu	-32(%rsp), %ymm11
     vpaddd	-96(%rsp), %ymm11, %ymm1
     vpaddd	608(%rsp), %ymm1, %ymm12
@@ -7022,10 +6738,7 @@ _RNvNtCs20BMoXMH99Z_6blake34avx25hash8:
     vpor	%ymm1, %ymm11, %ymm7
     vpaddd	704(%rsp), %ymm14, %ymm15
     vmovdqa	%ymm14, %ymm3
-    vpxor	%ymm5, %ymm15, %ymm11
-    vpsrld	$12, %ymm11, %ymm14
-    vpslld	$20, %ymm11, %ymm11
-    vpor	%ymm14, %ymm11, %ymm5
+    b3_vec_xor_rol %ymm5, %ymm15, %ymm11, %ymm14, 12, 20, %ymm5
     vpaddd	256(%rsp), %ymm9, %ymm9
     vpaddd	%ymm10, %ymm9, %ymm14
     vmovdqa	.LCPI16_8(%rip), %ymm11
@@ -7047,31 +6760,19 @@ _RNvNtCs20BMoXMH99Z_6blake34avx25hash8:
     vpxor	%ymm0, %ymm2, %ymm6
     vpaddd	(%rsp), %ymm1, %ymm0
     vmovdqu	%ymm0, (%rsp)
-    vpxor	%ymm0, %ymm10, %ymm0
-    vpsrld	$7, %ymm0, %ymm2
-    vpslld	$25, %ymm0, %ymm0
-    vpor	%ymm2, %ymm0, %ymm0
+    b3_vec_xor_rol %ymm0, %ymm10, %ymm0, %ymm2, 7, 25, %ymm0
     vmovdqu	%ymm0, 128(%rsp)
     vpaddd	32(%rsp), %ymm13, %ymm0
     vmovdqu	%ymm0, -32(%rsp)
-    vpxor	%ymm4, %ymm0, %ymm0
-    vpsrld	$7, %ymm0, %ymm2
-    vpslld	$25, %ymm0, %ymm0
-    vpor	%ymm2, %ymm0, %ymm4
+    b3_vec_xor_rol %ymm4, %ymm0, %ymm0, %ymm2, 7, 25, %ymm4
     vpaddd	224(%rsp), %ymm12, %ymm0
     vpaddd	%ymm7, %ymm0, %ymm12
     vpxor	%ymm8, %ymm12, %ymm0
     vpshufb	%ymm11, %ymm0, %ymm10
     vpaddd	-128(%rsp), %ymm10, %ymm3
-    vpxor	%ymm7, %ymm3, %ymm1
-    vpsrld	$7, %ymm1, %ymm2
-    vpslld	$25, %ymm1, %ymm1
-    vpor	%ymm2, %ymm1, %ymm11
+    b3_vec_xor_rol %ymm7, %ymm3, %ymm1, %ymm2, 7, 25, %ymm11
     vpaddd	%ymm6, %ymm15, %ymm2
-    vpxor	%ymm5, %ymm2, %ymm1
-    vpsrld	$7, %ymm1, %ymm5
-    vpslld	$25, %ymm1, %ymm1
-    vpor	%ymm5, %ymm1, %ymm13
+    b3_vec_xor_rol %ymm5, %ymm2, %ymm1, %ymm5, 7, 25, %ymm13
     vpaddd	192(%rsp), %ymm14, %ymm1
     vmovdqa	.LCPI16_2(%rip), %ymm0
     vpshufb	%ymm0, %ymm6, %ymm6
@@ -7101,16 +6802,10 @@ _RNvNtCs20BMoXMH99Z_6blake34avx25hash8:
     vpxor	%ymm9, %ymm10, %ymm12
     vpaddd	%ymm3, %ymm6, %ymm0
     vmovdqu	%ymm0, -128(%rsp)
-    vpxor	%ymm4, %ymm0, %ymm0
-    vpsrld	$12, %ymm0, %ymm4
-    vpslld	$20, %ymm0, %ymm0
-    vpor	%ymm4, %ymm0, %ymm8
+    b3_vec_xor_rol %ymm4, %ymm0, %ymm0, %ymm4, 12, 20, %ymm8
     vpaddd	%ymm2, %ymm7, %ymm0
     vmovdqu	%ymm0, 64(%rsp)
-    vpxor	%ymm0, %ymm11, %ymm0
-    vpsrld	$12, %ymm0, %ymm2
-    vpslld	$20, %ymm0, %ymm0
-    vpor	%ymm2, %ymm0, %ymm2
+    b3_vec_xor_rol %ymm0, %ymm11, %ymm0, %ymm2, 12, 20, %ymm2
     vpaddd	(%rsp), %ymm14, %ymm3
     vpxor	%ymm3, %ymm13, %ymm0
     vmovdqa	%ymm3, %ymm13
@@ -7119,10 +6814,7 @@ _RNvNtCs20BMoXMH99Z_6blake34avx25hash8:
     vpor	%ymm3, %ymm0, %ymm10
     vpaddd	-32(%rsp), %ymm12, %ymm0
     vmovdqu	%ymm0, 32(%rsp)
-    vpxor	%ymm1, %ymm0, %ymm0
-    vpsrld	$12, %ymm0, %ymm3
-    vpslld	$20, %ymm0, %ymm0
-    vpor	%ymm3, %ymm0, %ymm9
+    b3_vec_xor_rol %ymm1, %ymm0, %ymm0, %ymm3, 12, 20, %ymm9
     vpaddd	320(%rsp), %ymm5, %ymm0
     vmovdqa	.LCPI16_8(%rip), %ymm1
     vpshufb	%ymm1, %ymm6, %ymm3
@@ -7157,15 +6849,9 @@ _RNvNtCs20BMoXMH99Z_6blake34avx25hash8:
     vpor	%ymm6, %ymm8, %ymm14
     vpaddd	64(%rsp), %ymm7, %ymm1
     vmovdqu	%ymm1, -32(%rsp)
-    vpxor	%ymm2, %ymm1, %ymm2
-    vpsrld	$7, %ymm2, %ymm6
-    vpslld	$25, %ymm2, %ymm2
-    vpor	%ymm6, %ymm2, %ymm0
+    b3_vec_xor_rol %ymm2, %ymm1, %ymm2, %ymm6, 7, 25, %ymm0
     vpaddd	%ymm13, %ymm11, %ymm8
-    vpxor	%ymm10, %ymm8, %ymm5
-    vpsrld	$7, %ymm5, %ymm6
-    vpslld	$25, %ymm5, %ymm5
-    vpor	%ymm6, %ymm5, %ymm2
+    b3_vec_xor_rol %ymm10, %ymm8, %ymm5, %ymm6, 7, 25, %ymm2
     vpaddd	32(%rsp), %ymm3, %ymm5
     vpxor	%ymm5, %ymm9, %ymm6
     vpsrld	$7, %ymm6, %ymm9
@@ -7202,10 +6888,7 @@ _RNvNtCs20BMoXMH99Z_6blake34avx25hash8:
     vpxor	%ymm1, %ymm3, %ymm3
     vpaddd	%ymm8, %ymm13, %ymm1
     vmovdqu	%ymm1, -96(%rsp)
-    vpxor	%ymm1, %ymm10, %ymm1
-    vpsrld	$12, %ymm1, %ymm2
-    vpslld	$20, %ymm1, %ymm1
-    vpor	%ymm2, %ymm1, %ymm6
+    b3_vec_xor_rol %ymm1, %ymm10, %ymm1, %ymm2, 12, 20, %ymm6
     vpaddd	%ymm7, %ymm5, %ymm1
     vmovdqu	%ymm1, 64(%rsp)
     vpxor	%ymm1, %ymm14, %ymm5
@@ -7214,16 +6897,10 @@ _RNvNtCs20BMoXMH99Z_6blake34avx25hash8:
     vpor	%ymm5, %ymm8, %ymm5
     vpaddd	(%rsp), %ymm9, %ymm1
     vmovdqu	%ymm1, 32(%rsp)
-    vpxor	%ymm4, %ymm1, %ymm8
-    vpsrld	$12, %ymm8, %ymm10
-    vpslld	$20, %ymm8, %ymm8
-    vpor	%ymm10, %ymm8, %ymm11
+    b3_vec_xor_rol %ymm4, %ymm1, %ymm8, %ymm10, 12, 20, %ymm11
     vpaddd	-32(%rsp), %ymm3, %ymm1
     vmovdqu	%ymm1, -64(%rsp)
-    vpxor	%ymm0, %ymm1, %ymm8
-    vpsrld	$12, %ymm8, %ymm10
-    vpslld	$20, %ymm8, %ymm8
-    vpor	%ymm10, %ymm8, %ymm10
+    b3_vec_xor_rol %ymm0, %ymm1, %ymm8, %ymm10, 12, 20, %ymm10
     vpaddd	512(%rsp), %ymm12, %ymm0
     vmovdqa	.LCPI16_8(%rip), %ymm1
     vpshufb	%ymm1, %ymm13, %ymm4
@@ -7251,27 +6928,15 @@ _RNvNtCs20BMoXMH99Z_6blake34avx25hash8:
     vpaddd	-96(%rsp), %ymm2, %ymm0
     vmovdqa	%ymm2, %ymm15
     vmovdqu	%ymm0, (%rsp)
-    vpxor	%ymm6, %ymm0, %ymm0
-    vpsrld	$7, %ymm0, %ymm2
-    vpslld	$25, %ymm0, %ymm0
-    vpor	%ymm2, %ymm0, %ymm0
+    b3_vec_xor_rol %ymm6, %ymm0, %ymm0, %ymm2, 7, 25, %ymm0
     vmovdqu	%ymm0, -128(%rsp)
     vpaddd	64(%rsp), %ymm12, %ymm0
     vmovdqu	%ymm0, -32(%rsp)
-    vpxor	%ymm5, %ymm0, %ymm0
-    vpsrld	$7, %ymm0, %ymm1
-    vpslld	$25, %ymm0, %ymm0
-    vpor	%ymm1, %ymm0, %ymm1
+    b3_vec_xor_rol %ymm5, %ymm0, %ymm0, %ymm1, 7, 25, %ymm1
     vpaddd	32(%rsp), %ymm9, %ymm0
-    vpxor	%ymm0, %ymm11, %ymm2
-    vpsrld	$7, %ymm2, %ymm3
-    vpslld	$25, %ymm2, %ymm2
-    vpor	%ymm3, %ymm2, %ymm3
+    b3_vec_xor_rol %ymm0, %ymm11, %ymm2, %ymm3, 7, 25, %ymm3
     vpaddd	-64(%rsp), %ymm13, %ymm11
-    vpxor	%ymm10, %ymm11, %ymm2
-    vpsrld	$7, %ymm2, %ymm5
-    vpslld	$25, %ymm2, %ymm2
-    vpor	%ymm5, %ymm2, %ymm9
+    b3_vec_xor_rol %ymm10, %ymm11, %ymm2, %ymm5, 7, 25, %ymm9
     vpaddd	256(%rsp), %ymm14, %ymm2
     vmovdqa	.LCPI16_2(%rip), %ymm14
     vpshufb	%ymm14, %ymm13, %ymm5
@@ -7298,22 +6963,13 @@ _RNvNtCs20BMoXMH99Z_6blake34avx25hash8:
     vpxor	%ymm4, %ymm7, %ymm14
     vpaddd	%ymm0, %ymm5, %ymm0
     vmovdqu	%ymm0, -96(%rsp)
-    vpxor	%ymm1, %ymm0, %ymm0
-    vpsrld	$12, %ymm0, %ymm1
-    vpslld	$20, %ymm0, %ymm0
-    vpor	%ymm1, %ymm0, %ymm15
+    b3_vec_xor_rol %ymm1, %ymm0, %ymm0, %ymm1, 12, 20, %ymm15
     vpaddd	%ymm6, %ymm11, %ymm0
     vmovdqu	%ymm0, 64(%rsp)
-    vpxor	%ymm3, %ymm0, %ymm0
-    vpsrld	$12, %ymm0, %ymm3
-    vpslld	$20, %ymm0, %ymm0
-    vpor	%ymm3, %ymm0, %ymm4
+    b3_vec_xor_rol %ymm3, %ymm0, %ymm0, %ymm3, 12, 20, %ymm4
     vpaddd	(%rsp), %ymm8, %ymm0
     vmovdqu	%ymm0, 32(%rsp)
-    vpxor	%ymm0, %ymm9, %ymm0
-    vpsrld	$12, %ymm0, %ymm3
-    vpslld	$20, %ymm0, %ymm0
-    vpor	%ymm3, %ymm0, %ymm7
+    b3_vec_xor_rol %ymm0, %ymm9, %ymm0, %ymm3, 12, 20, %ymm7
     vpaddd	-32(%rsp), %ymm14, %ymm0
     vmovdqu	%ymm0, -64(%rsp)
     vpxor	%ymm2, %ymm0, %ymm3
@@ -7345,27 +7001,15 @@ _RNvNtCs20BMoXMH99Z_6blake34avx25hash8:
     vpxor	%ymm2, %ymm3, %ymm14
     vpaddd	-96(%rsp), %ymm1, %ymm0
     vmovdqu	%ymm0, (%rsp)
-    vpxor	%ymm0, %ymm15, %ymm2
-    vpsrld	$7, %ymm2, %ymm3
-    vpslld	$25, %ymm2, %ymm2
-    vpor	%ymm3, %ymm2, %ymm13
+    b3_vec_xor_rol %ymm0, %ymm15, %ymm2, %ymm3, 7, 25, %ymm13
     vpaddd	64(%rsp), %ymm6, %ymm0
     vmovdqu	%ymm0, -32(%rsp)
-    vpxor	%ymm4, %ymm0, %ymm1
-    vpsrld	$7, %ymm1, %ymm2
-    vpslld	$25, %ymm1, %ymm1
-    vpor	%ymm2, %ymm1, %ymm15
+    b3_vec_xor_rol %ymm4, %ymm0, %ymm1, %ymm2, 7, 25, %ymm15
     vpaddd	32(%rsp), %ymm8, %ymm3
-    vpxor	%ymm7, %ymm3, %ymm1
-    vpsrld	$7, %ymm1, %ymm2
-    vpslld	$25, %ymm1, %ymm1
-    vpor	%ymm2, %ymm1, %ymm0
+    b3_vec_xor_rol %ymm7, %ymm3, %ymm1, %ymm2, 7, 25, %ymm0
     vmovdqu	%ymm0, -96(%rsp)
     vpaddd	-64(%rsp), %ymm14, %ymm2
-    vpxor	%ymm2, %ymm9, %ymm0
-    vpsrld	$7, %ymm0, %ymm1
-    vpslld	$25, %ymm0, %ymm0
-    vpor	%ymm1, %ymm0, %ymm0
+    b3_vec_xor_rol %ymm2, %ymm9, %ymm0, %ymm1, 7, 25, %ymm0
     vpaddd	416(%rsp), %ymm10, %ymm1
     vmovdqa	.LCPI16_2(%rip), %ymm9
     vpshufb	%ymm9, %ymm6, %ymm4
@@ -7392,16 +7036,10 @@ _RNvNtCs20BMoXMH99Z_6blake34avx25hash8:
     vpxor	%ymm5, %ymm9, %ymm9
     vpaddd	%ymm3, %ymm4, %ymm3
     vmovdqu	%ymm3, -128(%rsp)
-    vpxor	%ymm0, %ymm3, %ymm0
-    vpsrld	$12, %ymm0, %ymm3
-    vpslld	$20, %ymm0, %ymm0
-    vpor	%ymm3, %ymm0, %ymm3
+    b3_vec_xor_rol %ymm0, %ymm3, %ymm0, %ymm3, 12, 20, %ymm3
     vpaddd	%ymm2, %ymm13, %ymm0
     vmovdqu	%ymm0, 64(%rsp)
-    vpxor	%ymm0, %ymm11, %ymm2
-    vpsrld	$12, %ymm2, %ymm5
-    vpslld	$20, %ymm2, %ymm2
-    vpor	%ymm5, %ymm2, %ymm5
+    b3_vec_xor_rol %ymm0, %ymm11, %ymm2, %ymm5, 12, 20, %ymm5
     vpaddd	(%rsp), %ymm6, %ymm0
     vmovdqu	%ymm0, 32(%rsp)
     vpxor	%ymm0, %ymm15, %ymm2
@@ -7438,28 +7076,16 @@ _RNvNtCs20BMoXMH99Z_6blake34avx25hash8:
     vpxor	%ymm1, %ymm6, %ymm6
     vpaddd	-128(%rsp), %ymm4, %ymm0
     vmovdqu	%ymm0, (%rsp)
-    vpxor	%ymm3, %ymm0, %ymm1
-    vpsrld	$7, %ymm1, %ymm3
-    vpslld	$25, %ymm1, %ymm1
-    vpor	%ymm3, %ymm1, %ymm0
+    b3_vec_xor_rol %ymm3, %ymm0, %ymm1, %ymm3, 7, 25, %ymm0
     vmovdqu	%ymm0, 96(%rsp)
     vpaddd	64(%rsp), %ymm13, %ymm0
     vmovdqu	%ymm0, -32(%rsp)
     vmovdqa	%ymm13, %ymm9
-    vpxor	%ymm5, %ymm0, %ymm0
-    vpsrld	$7, %ymm0, %ymm1
-    vpslld	$25, %ymm0, %ymm0
-    vpor	%ymm1, %ymm0, %ymm1
+    b3_vec_xor_rol %ymm5, %ymm0, %ymm0, %ymm1, 7, 25, %ymm1
     vpaddd	32(%rsp), %ymm2, %ymm0
-    vpxor	%ymm0, %ymm11, %ymm3
-    vpsrld	$7, %ymm3, %ymm5
-    vpslld	$25, %ymm3, %ymm3
-    vpor	%ymm5, %ymm3, %ymm12
+    b3_vec_xor_rol %ymm0, %ymm11, %ymm3, %ymm5, 7, 25, %ymm12
     vpaddd	%ymm6, %ymm15, %ymm11
-    vpxor	%ymm7, %ymm11, %ymm2
-    vpsrld	$7, %ymm2, %ymm3
-    vpslld	$25, %ymm2, %ymm2
-    vpor	%ymm3, %ymm2, %ymm15
+    b3_vec_xor_rol %ymm7, %ymm11, %ymm2, %ymm3, 7, 25, %ymm15
     vpaddd	512(%rsp), %ymm14, %ymm2
     vmovdqa	.LCPI16_2(%rip), %ymm14
     vpshufb	%ymm14, %ymm6, %ymm3
@@ -7487,27 +7113,15 @@ _RNvNtCs20BMoXMH99Z_6blake34avx25hash8:
     vpxor	%ymm4, %ymm10, %ymm14
     vpaddd	%ymm0, %ymm5, %ymm0
     vmovdqu	%ymm0, -96(%rsp)
-    vpxor	%ymm1, %ymm0, %ymm0
-    vpsrld	$12, %ymm0, %ymm1
-    vpslld	$20, %ymm0, %ymm0
-    vpor	%ymm1, %ymm0, %ymm10
+    b3_vec_xor_rol %ymm1, %ymm0, %ymm0, %ymm1, 12, 20, %ymm10
     vpaddd	%ymm6, %ymm11, %ymm11
-    vpxor	%ymm12, %ymm11, %ymm0
-    vpsrld	$12, %ymm0, %ymm1
-    vpslld	$20, %ymm0, %ymm0
-    vpor	%ymm1, %ymm0, %ymm4
+    b3_vec_xor_rol %ymm12, %ymm11, %ymm0, %ymm1, 12, 20, %ymm4
     vpaddd	(%rsp), %ymm3, %ymm0
     vmovdqu	%ymm0, 64(%rsp)
-    vpxor	%ymm0, %ymm15, %ymm0
-    vpsrld	$12, %ymm0, %ymm1
-    vpslld	$20, %ymm0, %ymm0
-    vpor	%ymm1, %ymm0, %ymm15
+    b3_vec_xor_rol %ymm0, %ymm15, %ymm0, %ymm1, 12, 20, %ymm15
     vpaddd	-32(%rsp), %ymm14, %ymm0
     vmovdqu	%ymm0, 32(%rsp)
-    vpxor	%ymm7, %ymm0, %ymm0
-    vpsrld	$12, %ymm0, %ymm1
-    vpslld	$20, %ymm0, %ymm0
-    vpor	%ymm1, %ymm0, %ymm9
+    b3_vec_xor_rol %ymm7, %ymm0, %ymm0, %ymm1, 12, 20, %ymm9
     vpaddd	224(%rsp), %ymm2, %ymm2
     vmovdqa	.LCPI16_8(%rip), %ymm0
     vpshufb	%ymm0, %ymm5, %ymm1
@@ -7534,28 +7148,16 @@ _RNvNtCs20BMoXMH99Z_6blake34avx25hash8:
     vpxor	%ymm5, %ymm6, %ymm14
     vpaddd	-96(%rsp), %ymm2, %ymm0
     vmovdqu	%ymm0, (%rsp)
-    vpxor	%ymm0, %ymm10, %ymm5
-    vpsrld	$7, %ymm5, %ymm6
-    vpslld	$25, %ymm5, %ymm5
-    vpor	%ymm6, %ymm5, %ymm2
+    b3_vec_xor_rol %ymm0, %ymm10, %ymm5, %ymm6, 7, 25, %ymm2
     vpaddd	%ymm1, %ymm11, %ymm0
     vmovdqu	%ymm0, -32(%rsp)
-    vpxor	%ymm4, %ymm0, %ymm4
-    vpsrld	$7, %ymm4, %ymm5
-    vpslld	$25, %ymm4, %ymm4
-    vpor	%ymm5, %ymm4, %ymm0
+    b3_vec_xor_rol %ymm4, %ymm0, %ymm4, %ymm5, 7, 25, %ymm0
     vmovdqu	%ymm0, 128(%rsp)
     vpaddd	64(%rsp), %ymm3, %ymm11
-    vpxor	%ymm15, %ymm11, %ymm4
-    vpsrld	$7, %ymm4, %ymm6
-    vpslld	$25, %ymm4, %ymm4
-    vpor	%ymm6, %ymm4, %ymm0
+    b3_vec_xor_rol %ymm15, %ymm11, %ymm4, %ymm6, 7, 25, %ymm0
     vmovdqu	%ymm0, 96(%rsp)
     vpaddd	32(%rsp), %ymm14, %ymm13
-    vpxor	%ymm9, %ymm13, %ymm4
-    vpsrld	$7, %ymm4, %ymm6
-    vpslld	$25, %ymm4, %ymm4
-    vpor	%ymm6, %ymm4, %ymm15
+    b3_vec_xor_rol %ymm9, %ymm13, %ymm4, %ymm6, 7, 25, %ymm15
     vpaddd	544(%rsp), %ymm7, %ymm0
     vmovdqa	.LCPI16_2(%rip), %ymm9
     vpshufb	%ymm9, %ymm1, %ymm1
@@ -7585,10 +7187,7 @@ _RNvNtCs20BMoXMH99Z_6blake34avx25hash8:
     vpshufb	%ymm9, %ymm2, %ymm2
     vpxor	%ymm1, %ymm2, %ymm9
     vpaddd	%ymm4, %ymm11, %ymm11
-    vpxor	%ymm15, %ymm11, %ymm1
-    vpsrld	$12, %ymm1, %ymm2
-    vpslld	$20, %ymm1, %ymm1
-    vpor	%ymm2, %ymm1, %ymm7
+    b3_vec_xor_rol %ymm15, %ymm11, %ymm1, %ymm2, 12, 20, %ymm7
     vpaddd	%ymm13, %ymm12, %ymm1
     vmovdqu	%ymm1, 64(%rsp)
     vpxor	%ymm5, %ymm1, %ymm3
@@ -7597,10 +7196,7 @@ _RNvNtCs20BMoXMH99Z_6blake34avx25hash8:
     vpor	%ymm3, %ymm13, %ymm13
     vpaddd	(%rsp), %ymm8, %ymm1
     vmovdqu	%ymm1, 32(%rsp)
-    vpxor	%ymm0, %ymm1, %ymm3
-    vpsrld	$12, %ymm3, %ymm5
-    vpslld	$20, %ymm3, %ymm3
-    vpor	%ymm5, %ymm3, %ymm5
+    b3_vec_xor_rol %ymm0, %ymm1, %ymm3, %ymm5, 12, 20, %ymm5
     vpaddd	-32(%rsp), %ymm9, %ymm15
     vpxor	%ymm14, %ymm15, %ymm3
     vpsrld	$12, %ymm3, %ymm14
@@ -7634,27 +7230,15 @@ _RNvNtCs20BMoXMH99Z_6blake34avx25hash8:
     vpxor	%ymm0, %ymm6, %ymm6
     vpaddd	%ymm2, %ymm11, %ymm0
     vmovdqu	%ymm0, (%rsp)
-    vpxor	%ymm7, %ymm0, %ymm0
-    vpsrld	$7, %ymm0, %ymm2
-    vpslld	$25, %ymm0, %ymm0
-    vpor	%ymm2, %ymm0, %ymm0
+    b3_vec_xor_rol %ymm7, %ymm0, %ymm0, %ymm2, 7, 25, %ymm0
     vmovdqu	%ymm0, -96(%rsp)
     vpaddd	64(%rsp), %ymm12, %ymm9
     vmovdqa	%ymm12, %ymm7
-    vpxor	%ymm13, %ymm9, %ymm0
-    vpsrld	$7, %ymm0, %ymm1
-    vpslld	$25, %ymm0, %ymm0
-    vpor	%ymm1, %ymm0, %ymm1
+    b3_vec_xor_rol %ymm13, %ymm9, %ymm0, %ymm1, 7, 25, %ymm1
     vpaddd	32(%rsp), %ymm8, %ymm0
-    vpxor	%ymm5, %ymm0, %ymm2
-    vpsrld	$7, %ymm2, %ymm5
-    vpslld	$25, %ymm2, %ymm2
-    vpor	%ymm5, %ymm2, %ymm13
+    b3_vec_xor_rol %ymm5, %ymm0, %ymm2, %ymm5, 7, 25, %ymm13
     vpaddd	%ymm6, %ymm15, %ymm11
-    vpxor	%ymm3, %ymm11, %ymm2
-    vpsrld	$7, %ymm2, %ymm3
-    vpslld	$25, %ymm2, %ymm2
-    vpor	%ymm3, %ymm2, %ymm15
+    b3_vec_xor_rol %ymm3, %ymm11, %ymm2, %ymm3, 7, 25, %ymm15
     vpaddd	608(%rsp), %ymm14, %ymm2
     vmovdqa	.LCPI16_2(%rip), %ymm14
     vpshufb	%ymm14, %ymm6, %ymm3
@@ -7684,26 +7268,14 @@ _RNvNtCs20BMoXMH99Z_6blake34avx25hash8:
     vpxor	%ymm4, %ymm10, %ymm14
     vpaddd	%ymm0, %ymm5, %ymm0
     vmovdqu	%ymm0, -128(%rsp)
-    vpxor	%ymm1, %ymm0, %ymm0
-    vpsrld	$12, %ymm0, %ymm1
-    vpslld	$20, %ymm0, %ymm0
-    vpor	%ymm1, %ymm0, %ymm10
+    b3_vec_xor_rol %ymm1, %ymm0, %ymm0, %ymm1, 12, 20, %ymm10
     vpaddd	%ymm6, %ymm11, %ymm11
-    vpxor	%ymm13, %ymm11, %ymm0
-    vpsrld	$12, %ymm0, %ymm1
-    vpslld	$20, %ymm0, %ymm0
-    vpor	%ymm1, %ymm0, %ymm4
+    b3_vec_xor_rol %ymm13, %ymm11, %ymm0, %ymm1, 12, 20, %ymm4
     vpaddd	(%rsp), %ymm3, %ymm0
     vmovdqu	%ymm0, 64(%rsp)
-    vpxor	%ymm0, %ymm15, %ymm0
-    vpsrld	$12, %ymm0, %ymm1
-    vpslld	$20, %ymm0, %ymm0
-    vpor	%ymm1, %ymm0, %ymm15
+    b3_vec_xor_rol %ymm0, %ymm15, %ymm0, %ymm1, 12, 20, %ymm15
     vpaddd	%ymm9, %ymm14, %ymm13
-    vpxor	%ymm2, %ymm13, %ymm0
-    vpsrld	$12, %ymm0, %ymm1
-    vpslld	$20, %ymm0, %ymm0
-    vpor	%ymm1, %ymm0, %ymm9
+    b3_vec_xor_rol %ymm2, %ymm13, %ymm0, %ymm1, 12, 20, %ymm9
     vpaddd	352(%rsp), %ymm8, %ymm2
     vmovdqa	.LCPI16_8(%rip), %ymm0
     vpshufb	%ymm0, %ymm5, %ymm1
@@ -7732,28 +7304,16 @@ _RNvNtCs20BMoXMH99Z_6blake34avx25hash8:
     vpxor	%ymm5, %ymm6, %ymm14
     vpaddd	-128(%rsp), %ymm2, %ymm0
     vmovdqu	%ymm0, (%rsp)
-    vpxor	%ymm0, %ymm10, %ymm5
-    vpsrld	$7, %ymm5, %ymm6
-    vpslld	$25, %ymm5, %ymm5
-    vpor	%ymm6, %ymm5, %ymm2
+    b3_vec_xor_rol %ymm0, %ymm10, %ymm5, %ymm6, 7, 25, %ymm2
     vpaddd	%ymm11, %ymm8, %ymm0
     vmovdqu	%ymm0, -32(%rsp)
-    vpxor	%ymm4, %ymm0, %ymm4
-    vpsrld	$7, %ymm4, %ymm5
-    vpslld	$25, %ymm4, %ymm4
-    vpor	%ymm5, %ymm4, %ymm0
+    b3_vec_xor_rol %ymm4, %ymm0, %ymm4, %ymm5, 7, 25, %ymm0
     vmovdqu	%ymm0, 128(%rsp)
     vpaddd	64(%rsp), %ymm3, %ymm11
-    vpxor	%ymm15, %ymm11, %ymm4
-    vpsrld	$7, %ymm4, %ymm6
-    vpslld	$25, %ymm4, %ymm4
-    vpor	%ymm6, %ymm4, %ymm0
+    b3_vec_xor_rol %ymm15, %ymm11, %ymm4, %ymm6, 7, 25, %ymm0
     vmovdqu	%ymm0, 96(%rsp)
     vpaddd	%ymm13, %ymm14, %ymm13
-    vpxor	%ymm9, %ymm13, %ymm4
-    vpsrld	$7, %ymm4, %ymm6
-    vpslld	$25, %ymm4, %ymm4
-    vpor	%ymm6, %ymm4, %ymm15
+    b3_vec_xor_rol %ymm9, %ymm13, %ymm4, %ymm6, 7, 25, %ymm15
     vpaddd	576(%rsp), %ymm7, %ymm0
     vmovdqa	.LCPI16_2(%rip), %ymm9
     vpshufb	%ymm9, %ymm8, %ymm1
@@ -7784,10 +7344,7 @@ _RNvNtCs20BMoXMH99Z_6blake34avx25hash8:
     vpshufb	%ymm9, %ymm2, %ymm2
     vpxor	%ymm1, %ymm2, %ymm9
     vpaddd	%ymm4, %ymm11, %ymm11
-    vpxor	%ymm15, %ymm11, %ymm1
-    vpsrld	$12, %ymm1, %ymm2
-    vpslld	$20, %ymm1, %ymm1
-    vpor	%ymm2, %ymm1, %ymm7
+    b3_vec_xor_rol %ymm15, %ymm11, %ymm1, %ymm2, 12, 20, %ymm7
     vpaddd	%ymm13, %ymm12, %ymm1
     vmovdqu	%ymm1, 64(%rsp)
     vpxor	%ymm5, %ymm1, %ymm3
@@ -7796,10 +7353,7 @@ _RNvNtCs20BMoXMH99Z_6blake34avx25hash8:
     vpor	%ymm3, %ymm13, %ymm13
     vpaddd	(%rsp), %ymm8, %ymm1
     vmovdqu	%ymm1, 32(%rsp)
-    vpxor	%ymm0, %ymm1, %ymm3
-    vpsrld	$12, %ymm3, %ymm5
-    vpslld	$20, %ymm3, %ymm3
-    vpor	%ymm5, %ymm3, %ymm5
+    b3_vec_xor_rol %ymm0, %ymm1, %ymm3, %ymm5, 12, 20, %ymm5
     vpaddd	-32(%rsp), %ymm9, %ymm15
     vpxor	%ymm14, %ymm15, %ymm3
     vpsrld	$12, %ymm3, %ymm14
@@ -7833,27 +7387,15 @@ _RNvNtCs20BMoXMH99Z_6blake34avx25hash8:
     vpxor	%ymm0, %ymm6, %ymm6
     vpaddd	%ymm2, %ymm11, %ymm0
     vmovdqu	%ymm0, (%rsp)
-    vpxor	%ymm7, %ymm0, %ymm0
-    vpsrld	$7, %ymm0, %ymm2
-    vpslld	$25, %ymm0, %ymm0
-    vpor	%ymm2, %ymm0, %ymm0
+    b3_vec_xor_rol %ymm7, %ymm0, %ymm0, %ymm2, 7, 25, %ymm0
     vmovdqu	%ymm0, 96(%rsp)
     vpaddd	64(%rsp), %ymm12, %ymm9
     vmovdqa	%ymm12, %ymm7
-    vpxor	%ymm13, %ymm9, %ymm0
-    vpsrld	$7, %ymm0, %ymm1
-    vpslld	$25, %ymm0, %ymm0
-    vpor	%ymm1, %ymm0, %ymm1
+    b3_vec_xor_rol %ymm13, %ymm9, %ymm0, %ymm1, 7, 25, %ymm1
     vpaddd	32(%rsp), %ymm8, %ymm0
-    vpxor	%ymm5, %ymm0, %ymm2
-    vpsrld	$7, %ymm2, %ymm5
-    vpslld	$25, %ymm2, %ymm2
-    vpor	%ymm5, %ymm2, %ymm13
+    b3_vec_xor_rol %ymm5, %ymm0, %ymm2, %ymm5, 7, 25, %ymm13
     vpaddd	%ymm6, %ymm15, %ymm11
-    vpxor	%ymm3, %ymm11, %ymm2
-    vpsrld	$7, %ymm2, %ymm3
-    vpslld	$25, %ymm2, %ymm2
-    vpor	%ymm3, %ymm2, %ymm15
+    b3_vec_xor_rol %ymm3, %ymm11, %ymm2, %ymm3, 7, 25, %ymm15
     vpaddd	448(%rsp), %ymm14, %ymm2
     vmovdqa	.LCPI16_2(%rip), %ymm14
     vpshufb	%ymm14, %ymm6, %ymm3
@@ -7883,26 +7425,14 @@ _RNvNtCs20BMoXMH99Z_6blake34avx25hash8:
     vpxor	%ymm4, %ymm10, %ymm14
     vpaddd	%ymm0, %ymm5, %ymm0
     vmovdqu	%ymm0, -128(%rsp)
-    vpxor	%ymm1, %ymm0, %ymm0
-    vpsrld	$12, %ymm0, %ymm1
-    vpslld	$20, %ymm0, %ymm0
-    vpor	%ymm1, %ymm0, %ymm10
+    b3_vec_xor_rol %ymm1, %ymm0, %ymm0, %ymm1, 12, 20, %ymm10
     vpaddd	%ymm6, %ymm11, %ymm11
-    vpxor	%ymm13, %ymm11, %ymm0
-    vpsrld	$12, %ymm0, %ymm1
-    vpslld	$20, %ymm0, %ymm0
-    vpor	%ymm1, %ymm0, %ymm4
+    b3_vec_xor_rol %ymm13, %ymm11, %ymm0, %ymm1, 12, 20, %ymm4
     vpaddd	(%rsp), %ymm3, %ymm0
     vmovdqu	%ymm0, 64(%rsp)
-    vpxor	%ymm0, %ymm15, %ymm0
-    vpsrld	$12, %ymm0, %ymm1
-    vpslld	$20, %ymm0, %ymm0
-    vpor	%ymm1, %ymm0, %ymm15
+    b3_vec_xor_rol %ymm0, %ymm15, %ymm0, %ymm1, 12, 20, %ymm15
     vpaddd	%ymm9, %ymm14, %ymm13
-    vpxor	%ymm2, %ymm13, %ymm0
-    vpsrld	$12, %ymm0, %ymm1
-    vpslld	$20, %ymm0, %ymm0
-    vpor	%ymm1, %ymm0, %ymm9
+    b3_vec_xor_rol %ymm2, %ymm13, %ymm0, %ymm1, 12, 20, %ymm9
     vpaddd	640(%rsp), %ymm8, %ymm2
     vmovdqa	.LCPI16_8(%rip), %ymm0
     vpshufb	%ymm0, %ymm5, %ymm1
@@ -7931,27 +7461,15 @@ _RNvNtCs20BMoXMH99Z_6blake34avx25hash8:
     vpxor	%ymm5, %ymm6, %ymm14
     vpaddd	-128(%rsp), %ymm2, %ymm0
     vmovdqu	%ymm0, (%rsp)
-    vpxor	%ymm0, %ymm10, %ymm5
-    vpsrld	$7, %ymm5, %ymm6
-    vpslld	$25, %ymm5, %ymm5
-    vpor	%ymm6, %ymm5, %ymm2
+    b3_vec_xor_rol %ymm0, %ymm10, %ymm5, %ymm6, 7, 25, %ymm2
     vpaddd	%ymm11, %ymm8, %ymm0
     vmovdqu	%ymm0, -32(%rsp)
-    vpxor	%ymm4, %ymm0, %ymm4
-    vpsrld	$7, %ymm4, %ymm5
-    vpslld	$25, %ymm4, %ymm4
-    vpor	%ymm5, %ymm4, %ymm10
+    b3_vec_xor_rol %ymm4, %ymm0, %ymm4, %ymm5, 7, 25, %ymm10
     vpaddd	64(%rsp), %ymm3, %ymm11
-    vpxor	%ymm15, %ymm11, %ymm4
-    vpsrld	$7, %ymm4, %ymm6
-    vpslld	$25, %ymm4, %ymm4
-    vpor	%ymm6, %ymm4, %ymm0
+    b3_vec_xor_rol %ymm15, %ymm11, %ymm4, %ymm6, 7, 25, %ymm0
     vmovdqu	%ymm0, 96(%rsp)
     vpaddd	%ymm13, %ymm14, %ymm13
-    vpxor	%ymm9, %ymm13, %ymm4
-    vpsrld	$7, %ymm4, %ymm6
-    vpslld	$25, %ymm4, %ymm4
-    vpor	%ymm6, %ymm4, %ymm15
+    b3_vec_xor_rol %ymm9, %ymm13, %ymm4, %ymm6, 7, 25, %ymm15
     vpaddd	320(%rsp), %ymm7, %ymm0
     vmovdqa	.LCPI16_2(%rip), %ymm9
     vpshufb	%ymm9, %ymm8, %ymm1
@@ -7982,10 +7500,7 @@ _RNvNtCs20BMoXMH99Z_6blake34avx25hash8:
     vpxor	%ymm1, %ymm2, %ymm9
     vmovdqu	%ymm9, -96(%rsp)
     vpaddd	%ymm4, %ymm11, %ymm11
-    vpxor	%ymm15, %ymm11, %ymm1
-    vpsrld	$12, %ymm1, %ymm2
-    vpslld	$20, %ymm1, %ymm1
-    vpor	%ymm2, %ymm1, %ymm8
+    b3_vec_xor_rol %ymm15, %ymm11, %ymm1, %ymm2, 12, 20, %ymm8
     vpaddd	%ymm13, %ymm12, %ymm1
     vmovdqu	%ymm1, 64(%rsp)
     vpxor	%ymm5, %ymm1, %ymm3
@@ -7994,10 +7509,7 @@ _RNvNtCs20BMoXMH99Z_6blake34avx25hash8:
     vpor	%ymm3, %ymm13, %ymm13
     vpaddd	(%rsp), %ymm6, %ymm1
     vmovdqu	%ymm1, 32(%rsp)
-    vpxor	%ymm1, %ymm10, %ymm3
-    vpsrld	$12, %ymm3, %ymm5
-    vpslld	$20, %ymm3, %ymm3
-    vpor	%ymm5, %ymm3, %ymm5
+    b3_vec_xor_rol %ymm1, %ymm10, %ymm3, %ymm5, 12, 20, %ymm5
     vpaddd	-32(%rsp), %ymm9, %ymm15
     vpxor	%ymm14, %ymm15, %ymm3
     vpsrld	$12, %ymm3, %ymm14
@@ -8032,26 +7544,14 @@ _RNvNtCs20BMoXMH99Z_6blake34avx25hash8:
     vpxor	%ymm0, %ymm6, %ymm6
     vpaddd	%ymm2, %ymm11, %ymm0
     vmovdqu	%ymm0, (%rsp)
-    vpxor	%ymm0, %ymm8, %ymm0
-    vpsrld	$7, %ymm0, %ymm2
-    vpslld	$25, %ymm0, %ymm0
-    vpor	%ymm2, %ymm0, %ymm12
+    b3_vec_xor_rol %ymm0, %ymm8, %ymm0, %ymm2, 7, 25, %ymm12
     vpaddd	64(%rsp), %ymm7, %ymm0
     vmovdqu	%ymm0, -32(%rsp)
-    vpxor	%ymm0, %ymm13, %ymm0
-    vpsrld	$7, %ymm0, %ymm1
-    vpslld	$25, %ymm0, %ymm0
-    vpor	%ymm1, %ymm0, %ymm1
+    b3_vec_xor_rol %ymm0, %ymm13, %ymm0, %ymm1, 7, 25, %ymm1
     vpaddd	32(%rsp), %ymm3, %ymm0
-    vpxor	%ymm5, %ymm0, %ymm2
-    vpsrld	$7, %ymm2, %ymm5
-    vpslld	$25, %ymm2, %ymm2
-    vpor	%ymm5, %ymm2, %ymm11
+    b3_vec_xor_rol %ymm5, %ymm0, %ymm2, %ymm5, 7, 25, %ymm11
     vpaddd	%ymm6, %ymm15, %ymm13
-    vpxor	%ymm9, %ymm13, %ymm2
-    vpsrld	$7, %ymm2, %ymm3
-    vpslld	$25, %ymm2, %ymm2
-    vpor	%ymm3, %ymm2, %ymm15
+    b3_vec_xor_rol %ymm9, %ymm13, %ymm2, %ymm3, 7, 25, %ymm15
     vpaddd	480(%rsp), %ymm14, %ymm2
     vmovdqa	.LCPI16_2(%rip), %ymm14
     vpshufb	%ymm14, %ymm6, %ymm3
@@ -8081,28 +7581,16 @@ _RNvNtCs20BMoXMH99Z_6blake34avx25hash8:
     vpxor	%ymm4, %ymm10, %ymm14
     vpaddd	%ymm0, %ymm5, %ymm0
     vmovdqu	%ymm0, -128(%rsp)
-    vpxor	%ymm1, %ymm0, %ymm0
-    vpsrld	$12, %ymm0, %ymm1
-    vpslld	$20, %ymm0, %ymm0
-    vpor	%ymm1, %ymm0, %ymm10
+    b3_vec_xor_rol %ymm1, %ymm0, %ymm0, %ymm1, 12, 20, %ymm10
     vpaddd	%ymm6, %ymm13, %ymm0
     vmovdqu	%ymm0, 32(%rsp)
-    vpxor	%ymm0, %ymm11, %ymm0
-    vpsrld	$12, %ymm0, %ymm1
-    vpslld	$20, %ymm0, %ymm0
-    vpor	%ymm1, %ymm0, %ymm13
+    b3_vec_xor_rol %ymm0, %ymm11, %ymm0, %ymm1, 12, 20, %ymm13
     vpaddd	(%rsp), %ymm9, %ymm0
     vmovdqu	%ymm0, 64(%rsp)
-    vpxor	%ymm0, %ymm15, %ymm0
-    vpsrld	$12, %ymm0, %ymm1
-    vpslld	$20, %ymm0, %ymm0
-    vpor	%ymm1, %ymm0, %ymm12
+    b3_vec_xor_rol %ymm0, %ymm15, %ymm0, %ymm1, 12, 20, %ymm12
     vmovdqu	%ymm12, 96(%rsp)
     vpaddd	-32(%rsp), %ymm14, %ymm15
-    vpxor	%ymm3, %ymm15, %ymm0
-    vpsrld	$12, %ymm0, %ymm1
-    vpslld	$20, %ymm0, %ymm0
-    vpor	%ymm1, %ymm0, %ymm9
+    b3_vec_xor_rol %ymm3, %ymm15, %ymm0, %ymm1, 12, 20, %ymm9
     vpaddd	416(%rsp), %ymm2, %ymm2
     vmovdqa	.LCPI16_8(%rip), %ymm0
     vpshufb	%ymm0, %ymm5, %ymm1
@@ -8135,10 +7623,7 @@ _RNvNtCs20BMoXMH99Z_6blake34avx25hash8:
     vpor	%ymm6, %ymm10, %ymm10
     vpaddd	32(%rsp), %ymm2, %ymm0
     vmovdqu	%ymm0, (%rsp)
-    vpxor	%ymm0, %ymm13, %ymm4
-    vpsrld	$7, %ymm4, %ymm6
-    vpslld	$25, %ymm4, %ymm4
-    vpor	%ymm6, %ymm4, %ymm0
+    b3_vec_xor_rol %ymm0, %ymm13, %ymm4, %ymm6, 7, 25, %ymm0
     vmovdqu	%ymm0, -128(%rsp)
     vpaddd	%ymm15, %ymm14, %ymm6
     vpxor	%ymm6, %ymm9, %ymm4
@@ -8198,10 +7683,7 @@ _RNvNtCs20BMoXMH99Z_6blake34avx25hash8:
     vpaddd	320(%rsp), %ymm2, %ymm5
     vpaddd	(%rsp), %ymm7, %ymm2
     vmovdqu	%ymm2, 288(%rsp)
-    vpxor	%ymm2, %ymm11, %ymm10
-    vpsrld	$12, %ymm10, %ymm11
-    vpslld	$20, %ymm10, %ymm10
-    vpor	%ymm11, %ymm10, %ymm6
+    b3_vec_xor_rol %ymm2, %ymm11, %ymm10, %ymm11, 12, 20, %ymm6
     vpaddd	512(%rsp), %ymm8, %ymm8
     vpaddd	%ymm1, %ymm14, %ymm11
     vmovdqa	.LCPI16_8(%rip), %ymm15
@@ -8226,23 +7708,14 @@ _RNvNtCs20BMoXMH99Z_6blake34avx25hash8:
     vpxor	%ymm2, %ymm3, %ymm10
     vpaddd	192(%rsp), %ymm4, %ymm2
     vmovdqu	%ymm2, 352(%rsp)
-    vpxor	%ymm2, %ymm14, %ymm2
-    vpsrld	$7, %ymm2, %ymm3
-    vpslld	$25, %ymm2, %ymm2
-    vpor	%ymm3, %ymm2, %ymm2
+    b3_vec_xor_rol %ymm2, %ymm14, %ymm2, %ymm3, 7, 25, %ymm2
     vmovdqu	%ymm2, 192(%rsp)
     vpaddd	256(%rsp), %ymm1, %ymm2
     vmovdqa	%ymm1, %ymm4
     vmovdqu	%ymm2, 320(%rsp)
-    vpxor	%ymm2, %ymm12, %ymm2
-    vpsrld	$7, %ymm2, %ymm3
-    vpslld	$25, %ymm2, %ymm2
-    vpor	%ymm3, %ymm2, %ymm14
+    b3_vec_xor_rol %ymm2, %ymm12, %ymm2, %ymm3, 7, 25, %ymm14
     vpaddd	224(%rsp), %ymm0, %ymm15
-    vpxor	%ymm9, %ymm15, %ymm2
-    vpsrld	$7, %ymm2, %ymm3
-    vpslld	$25, %ymm2, %ymm2
-    vpor	%ymm3, %ymm2, %ymm12
+    b3_vec_xor_rol %ymm9, %ymm15, %ymm2, %ymm3, 7, 25, %ymm12
     vpaddd	384(%rsp), %ymm11, %ymm3
     vpaddd	640(%rsp), %ymm13, %ymm7
     vpaddd	416(%rsp), %ymm5, %ymm1
@@ -8332,10 +7805,7 @@ _RNvNtCs20BMoXMH99Z_6blake34avx25hash8:
     vpslld	$25, %ymm5, %ymm5
     vpor	%ymm5, %ymm11, %ymm5
     vpaddd	416(%rsp), %ymm1, %ymm4
-    vpxor	%ymm4, %ymm10, %ymm10
-    vpsrld	$7, %ymm10, %ymm11
-    vpslld	$25, %ymm10, %ymm10
-    vpor	%ymm11, %ymm10, %ymm10
+    b3_vec_xor_rol %ymm4, %ymm10, %ymm10, %ymm11, 7, 25, %ymm10
     vpaddd	%ymm7, %ymm12, %ymm11
     vpxor	%ymm13, %ymm11, %ymm12
     vpxor	%ymm9, %ymm11, %ymm9
@@ -8526,89 +7996,33 @@ _RINvNtCs20BMoXMH99Z_6blake35sse419hash_manyKj400_EB4_:
     movl	28(%rsp), %r8d
     callq	_RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
     leaq	64(%r15), %rsi
-    movq	%r13, %rdi
-    movl	$64, %edx
-    movq	%r14, %rcx
-    movl	%ebp, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
+    b3_compress_block %r13, %r14, %ebp, _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
     leaq	128(%r15), %rsi
-    movq	%r13, %rdi
-    movl	$64, %edx
-    movq	%r14, %rcx
-    movl	%ebp, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
+    b3_compress_block %r13, %r14, %ebp, _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
     leaq	192(%r15), %rsi
-    movq	%r13, %rdi
-    movl	$64, %edx
-    movq	%r14, %rcx
-    movl	%ebp, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
+    b3_compress_block %r13, %r14, %ebp, _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
     leaq	256(%r15), %rsi
-    movq	%r13, %rdi
-    movl	$64, %edx
-    movq	%r14, %rcx
-    movl	%ebp, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
+    b3_compress_block %r13, %r14, %ebp, _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
     leaq	320(%r15), %rsi
-    movq	%r13, %rdi
-    movl	$64, %edx
-    movq	%r14, %rcx
-    movl	%ebp, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
+    b3_compress_block %r13, %r14, %ebp, _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
     leaq	384(%r15), %rsi
-    movq	%r13, %rdi
-    movl	$64, %edx
-    movq	%r14, %rcx
-    movl	%ebp, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
+    b3_compress_block %r13, %r14, %ebp, _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
     leaq	448(%r15), %rsi
-    movq	%r13, %rdi
-    movl	$64, %edx
-    movq	%r14, %rcx
-    movl	%ebp, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
+    b3_compress_block %r13, %r14, %ebp, _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
     leaq	512(%r15), %rsi
-    movq	%r13, %rdi
-    movl	$64, %edx
-    movq	%r14, %rcx
-    movl	%ebp, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
+    b3_compress_block %r13, %r14, %ebp, _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
     leaq	576(%r15), %rsi
-    movq	%r13, %rdi
-    movl	$64, %edx
-    movq	%r14, %rcx
-    movl	%ebp, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
+    b3_compress_block %r13, %r14, %ebp, _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
     leaq	640(%r15), %rsi
-    movq	%r13, %rdi
-    movl	$64, %edx
-    movq	%r14, %rcx
-    movl	%ebp, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
+    b3_compress_block %r13, %r14, %ebp, _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
     leaq	704(%r15), %rsi
-    movq	%r13, %rdi
-    movl	$64, %edx
-    movq	%r14, %rcx
-    movl	%ebp, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
+    b3_compress_block %r13, %r14, %ebp, _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
     leaq	768(%r15), %rsi
-    movq	%r13, %rdi
-    movl	$64, %edx
-    movq	%r14, %rcx
-    movl	%ebp, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
+    b3_compress_block %r13, %r14, %ebp, _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
     leaq	832(%r15), %rsi
-    movq	%r13, %rdi
-    movl	$64, %edx
-    movq	%r14, %rcx
-    movl	%ebp, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
+    b3_compress_block %r13, %r14, %ebp, _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
     leaq	896(%r15), %rsi
-    movq	%r13, %rdi
-    movl	$64, %edx
-    movq	%r14, %rcx
-    movl	%ebp, %r8d
-    callq	_RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
+    b3_compress_block %r13, %r14, %ebp, _RNvNtCs20BMoXMH99Z_6blake35sse4117compress_in_place
     addq	$960, %r15
     movq	%r13, %rdi
     movq	%r15, %rsi

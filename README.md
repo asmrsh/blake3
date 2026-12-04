@@ -2,7 +2,7 @@
 
 BLAKE3 one-shot hashing, keyed hashing and extendable output. Linux x86-64 SysV static library for ASMR from [upstream Rust source](https://github.com/BLAKE3-team/BLAKE3/tree/3d2992d47ca48a023da9f20dd458d1dadc3ab895) (1.8.9).
 
-The upstream pure Rust implementation retains runtime SIMD selection. The assembly uses verified GAS macros for repeated scalar mixing and private memory helpers. C declarations are in [`include/blake3/blake3.h`](include/blake3/blake3.h). In GNU assembly, include `blake3/api.inc`.
+The upstream pure Rust implementation retains runtime SIMD selection. The assembly uses verified GAS macros for scalar and SIMD mixing, full-block compression calls, and private memory helpers. C declarations are in [`include/blake3/blake3.h`](include/blake3/blake3.h). In GNU assembly, include `blake3/api.inc`.
 
 ### Public API
 

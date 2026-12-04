@@ -31,3 +31,29 @@
     psrld $\right, \scratch
     por \scratch, \value
 .endm
+
+# Add a word, then XOR two vectors shuffled by the same mask.
+.macro b3_add_shuffled_xor word, sum, mask, state, scratch
+    paddd \word, \sum
+    pshufb \mask, \state
+    movdqa \sum, \scratch
+    pshufb \mask, \scratch
+    pxor \scratch, \state
+.endm
+
+# XOR and rotate packed 32-bit lanes by complementary shifts.
+.macro b3_vec_xor_rol a, b, mixed, shifted_right, right, left, result
+    vpxor \a, \b, \mixed
+    vpsrld $\right, \mixed, \shifted_right
+    vpslld $\left, \mixed, \mixed
+    vpor \shifted_right, \mixed, \result
+.endm
+
+# Fill the remaining arguments for compression of a full 64-byte block.
+.macro b3_compress_block cv, counter, flags, compress
+    movq \cv, %rdi
+    movl $64, %edx
+    movq \counter, %rcx
+    movl \flags, %r8d
+    callq \compress
+.endm
