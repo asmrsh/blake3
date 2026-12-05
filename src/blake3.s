@@ -2,6 +2,7 @@
 # The reference toolchain and upstream commits are recorded in README.md and Cargo.lock.
 # SPDX-FileCopyrightText: 2026 LIghtJUNction (assembly adaptation)
 # One scalar half of a BLAKE3 G mix.
+.include "asmr-reuse/gas-macros/gas_pop.inc"
 .macro gas_cfi_push cfa:req, regs:vararg
     .set .Lgas_cfa\@, \cfa
     .irp reg, \regs
@@ -317,8 +318,7 @@ blake3_hash: # asmr-api: in: rdi, rsi, rdx | clobber: rax, rcx, rdx, rsi, rdi, r
     movups	%xmm0, (%rbx)
     movups	%xmm1, 16(%rbx)
     leaq	-8(%rbp), %rsp
-    popq	%rbx
-    popq	%rbp
+    gas_pop rbx, rbp
     .cfi_def_cfa %rsp, 8
     retq
 .Lfunc_end0:
@@ -917,12 +917,7 @@ blake3_hash_xof: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, rs
     callq	*mem_memcpy@GOTPCREL(%rip)
 .LBB1_58:
     leaq	-40(%rbp), %rsp
-    popq	%rbx
-    popq	%r12
-    popq	%r13
-    popq	%r14
-    popq	%r15
-    popq	%rbp
+    gas_pop rbx, r12, r13, r14, r15, rbp
     .cfi_def_cfa %rsp, 8
     retq
 .LBB1_62:
@@ -1050,8 +1045,7 @@ blake3_keyed_hash: # asmr-api: in: rdi, rsi, rdx, rcx | clobber: rax, rcx, rdx, 
     movups	%xmm0, (%rbx)
     movups	%xmm1, 16(%rbx)
     leaq	-8(%rbp), %rsp
-    popq	%rbx
-    popq	%rbp
+    gas_pop rbx, rbp
     .cfi_def_cfa %rsp, 8
     retq
 .Lfunc_end2:
@@ -1151,12 +1145,7 @@ _RINvCs20BMoXMH99Z_6blake316hash_all_at_onceNtNtB2_4join10SerialJoinEB2_:
     movb	%r15b, 105(%rbx)
     movb	%r14b, 106(%rbx)
     leaq	-40(%rbp), %rsp
-    popq	%rbx
-    popq	%r12
-    popq	%r13
-    popq	%r14
-    popq	%r15
-    popq	%rbp
+    gas_pop rbx, r12, r13, r14, r15, rbp
     .cfi_def_cfa %rsp, 8
     retq
 .LBB3_2:
@@ -3183,12 +3172,7 @@ _RINvCs20BMoXMH99Z_6blake321compress_subtree_wideNtNtB2_4join10SerialJoinEB2_:
 .LBB10_54:
     movq	%r14, %rax
     leaq	-40(%rbp), %rsp
-    popq	%rbx
-    popq	%r12
-    popq	%r13
-    popq	%r14
-    popq	%r15
-    popq	%rbp
+    gas_pop rbx, r12, r13, r14, r15, rbp
     .cfi_def_cfa %rsp, 8
     retq
 .LBB10_57:
@@ -7637,12 +7621,7 @@ _RNvMsf_Cs20BMoXMH99Z_6blake3NtB5_6Hasher14merge_cv_stack:
     jb	.LBB22_2
 .LBB22_10:
     leaq	-40(%rbp), %rsp
-    popq	%rbx
-    popq	%r12
-    popq	%r13
-    popq	%r14
-    popq	%r15
-    popq	%rbp
+    gas_pop rbx, r12, r13, r14, r15, rbp
     .cfi_def_cfa %rsp, 8
     retq
 .LBB22_11:
